@@ -1,0 +1,48 @@
+<!-- baslik: Sekiz konu: kurallar, koşullar ve testler -->
+<p class="ozet">Problem tanımındaki her konu için: sistem ne yapar, işlemin <b>ön koşulu</b> ve <b>son koşulu</b> ne,
+hangi <b>değişmez</b> hep doğru kalır, hangi belirsizlikler var ve hangi testler bunu sınar.</p>
+
+<div class="kart" id="uretici"><h2>1. Üretici kaydı</h2>
+<p><b>Ne yapar:</b> Üreticiyi kimlik numarasıyla kaydeder, askıya alır, yeniden aktif eder.</p>
+<p><b>Ön koşul:</b> Aynı kimlik numarası kayıtlı değil. <b>Son koşul:</b> Yeni üretici "Aktif", numarası bir artar.</p>
+<p><b>Değişmez:</b> Her kimlik numarası en fazla bir üreticide.</p>
+<p><span class="etiket">B-01</span><span class="etiket">B-02</span><span class="etiket">B-03</span> · Testler: T01, T02, T03 · Lean: <code>ureticiKaydet</code>, <code>ureticiAskiyaAl</code></p></div>
+
+<div class="kart" id="kantar"><h2>2. Kantar tartımı</h2>
+<p><b>Ne yapar:</b> Brüt ve darayı alır, net ağırlıkla bir teslimat açar ("Tartıldı").</p>
+<p><b>Ön koşul:</b> Üretici aktif; brüt &gt; dara. <b>Son koşul:</b> Yeni teslimat, net = brüt − dara.</p>
+<p><b>Değişmez:</b> Ağırlıklar gram olarak tam sayı; eksi ağırlık yazılamaz.</p>
+<p><span class="etiket">B-04</span><span class="etiket">B-05</span> · Testler: T04, T05 (sınır: brüt = dara), T06 (aynı gün ikinci teslimat) · Lean: <code>tartimKaydet</code></p></div>
+
+<div class="kart" id="kalite"><h2>3. Kalite sınıflandırması</h2>
+<p><b>Ne yapar:</b> 1./2./3. sınıf ve yabancı madde oranıyla kabul eder ya da reddeder.</p>
+<p><b>Ön koşul:</b> Teslimat "Tartıldı"; oran binde 0–1000; o gün o sınıf için fiyat var.
+<b>Son koşul:</b> "Fiyatlandı" (fiyat kilitli) ya da "Reddedildi".</p>
+<p><b>Kural:</b> kabul edilen = net × (1000 − binde oran) / 1000.</p>
+<p><span class="etiket">B-07</span><span class="etiket">B-08</span><span class="etiket">B-22</span> · Testler: T07, T08, T09, T10 (sınırın üstü: binde 1001) · Lean: <code>kaliteBelirle</code></p></div>
+
+<div class="kart" id="fiyat"><h2>4. Günlük fiyat</h2>
+<p><b>Ne yapar:</b> Gün ve sınıf için kg fiyatını ilan eder. Gün içinde yeniden ilan edilebilir; en son ilan geçerli.</p>
+<p><b>Kural (B-06):</b> Fiyat, kalite kararı anında kilitlenir. Sonraki ilanlar kilitli teslimatı <b>değiştiremez</b>; bu bir test değil, Lean'de kanıtlanmış bir teorem (D4).</p>
+<p><span class="etiket">B-06</span><span class="etiket">B-10</span><span class="etiket">B-11</span> · Testler: T11, T12, T13 · Lean: <code>fiyatIlan</code>, <code>fiyatBul</code>, <code>fiyatIlan_kilitli</code></p></div>
+
+<div class="kart" id="avans"><h2>5. Avans ve kesintiler</h2>
+<p><b>Kesintiler:</b> brüt tutardan gelir vergisi stopajı (%2), borsa tescil ücreti (binde 2), Bağ-Kur kesintisi (%1). Oranlar örnek, tek yerde (<code>Ayarlar</code>).</p>
+<p><b>Örnek:</b> 100 kg × 300 TL = 30.000 TL brüt; 600 + 60 + 300 = 960 TL kesinti; net hakediş 29.040 TL (T14).</p>
+<p><b>Avans ön koşulu:</b> açık avans (hakedişi aşan avans) 50.000 TL'yi geçmez. Avans faizsizdir, ödenebilirden düşülür.</p>
+<p><span class="etiket">B-12</span><span class="etiket">B-13</span><span class="etiket">B-14</span><span class="etiket">B-15</span> · Testler: T14, T15 (tam sınır), T16 (bir kuruş fazla) · Lean: <code>fiyatlamaYap</code>, <code>Hesap.avansVer</code>, <code>net_le_brut</code></p></div>
+
+<div class="kart" id="odeme"><h2>6. Ödeme</h2>
+<p><b>Ön koşul:</b> ödenen + avans + yeni tutar ≤ hakediş. <b>Son koşul:</b> ödenen tutar artar, ödenebilir azalır.</p>
+<p><b>Değişmez:</b> Ödenen hiçbir zaman hakedişi aşamaz. Bu kural <code>Hesap</code> tipinin içinde bir kanıt alanıdır: kuralı bozan bir hesap yazılamaz (D1).</p>
+<p><span class="etiket">B-16</span><span class="etiket">B-17</span><span class="etiket">B-03</span> · Testler: T17 (tam ödenebilir), T18 (bir kuruş fazla), T19 (askıdaki üretici) · Lean: <code>Hesap.ode</code>, <code>odemeYap</code></p></div>
+
+<div class="kart" id="depo"><h2>7. Depo stoku</h2>
+<p><b>Ne yapar:</b> Kabul edilen miktarı sınıf bazında stoka ekler; depo çıkışını düşer.</p>
+<p><b>Ön koşul (çıkış):</b> miktar ≤ stok. <b>Son koşul:</b> yeni stok + çıkan = eski stok (Kanıt D3, kütle korunumu).</p>
+<p><span class="etiket">B-18</span><span class="etiket">B-19</span> · Testler: T20, T21 (tam stok), T22 (bir gram fazla) · Lean: <code>Stok.cikar</code>, <code>depoCikis_korunum</code></p></div>
+
+<div class="kart" id="rapor"><h2>8. Raporlama</h2>
+<p><b>Ne yapar:</b> Günlük özet (teslimat sayısı, kantar neti, kabul edilen, brüt, kesinti, net), üretici hesapları, depo stoku.</p>
+<p><b>Kural:</b> Raporlar durumu okur, değiştirmez. Sayı ve kantar neti iptal hariç; tutarlar yalnız fiyatlananlardan.</p>
+<p><span class="etiket">B-20</span><span class="etiket">B-09</span> · Testler: T23, T24 · Lean: <code>gunlukOzet</code> · Canlı örnek: <a href="senaryo.html">Örnek gün</a></p></div>

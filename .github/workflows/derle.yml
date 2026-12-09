@@ -1,0 +1,31 @@
+name: Derle, kanıtla, test et
+on: [push, workflow_dispatch]
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lean kurulumu (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Derle ve bütün kanıtları kontrol et
+        working-directory: lean
+        run: lake build
+      - name: Kabul testleri
+        working-directory: lean
+        run: lake exe fistik test
+      - name: Örnek sezonu Lean'den geçir
+        working-directory: lean
+        run: lake exe fistik calistir < ../ornek/olaylar.txt
+      - name: Siteyi iki kez üret ve aynı olduğunu göster (belirlenimcilik)
+        working-directory: lean
+        run: |
+          lake exe fistik site ../web/icerik ../site
+          lake exe fistik site ../web/icerik ../site2
+          diff -r ../site ../site2 && echo "İki üretim bayt bayt aynı."
+          sha256sum ../site/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site

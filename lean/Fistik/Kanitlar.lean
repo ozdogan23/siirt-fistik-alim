@@ -1,0 +1,80 @@
+/-
+  Kanıtlar (Hafta 6: değişmezler ve formal yöntemler).
+  Testler birkaç örneği dener; buradaki teoremler HER girdi için geçerlidir.
+  Lean bu dosyayı derlerken her kanıtı kontrol eder; biri yanlışsa derleme durur.
+-/
+import Fistik.Sistem
+
+namespace Fistik
+
+/-! ## D1. Ödenen tutar hakedişi hiçbir zaman aşamaz.
+    Bu kural `Hesap` tipinin içinde bir kanıt alanı olarak duruyor (Kurallar.lean).
+    Bu yüzden sistemdeki her hesap için doğrudur: kuralı bozan hesap YAZILAMAZ. -/
+theorem odenen_hakedisi_asmaz (d : Durum) : ∀ h ∈ d.hesaplar, h.odenen ≤ h.hakedis :=
+  fun h _ => h.odenen_le_hakedis
+
+/-! ## D2. Ödeme sonrası: ödenen + avans ≤ hakediş (ödeme avansı da hesaba katar). -/
+theorem Hesap.ode_sonrasi {h h' : Hesap} {t : Kurus} (e : h.ode t = .ok h') :
+    h'.odenen + h'.avans ≤ h'.hakedis := by
+  unfold Hesap.ode at e
+  split at e
+  · cases e
+  · split at e
+    · cases e
+      try dsimp only
+      omega
+    · cases e
+
+/-! ## D3. Depo: çıkış kütleyi korur ve stoğu eksiye düşüremez. -/
+theorem Stok.miktar_ayarla (s : Stok) (k : Sinif) (g : Gram) : (s.ayarla k g).miktar k = g := by
+  cases k <;> rfl
+
+theorem Stok.miktar_ekle (s : Stok) (k : Sinif) (g : Gram) :
+    (s.ekle k g).miktar k = s.miktar k + g := by
+  unfold Stok.ekle
+  rw [Stok.miktar_ayarla]
+
+theorem Stok.cikar_korunum {s s' : Stok} {k : Sinif} {g : Gram}
+    (e : s.cikar k g = .ok s') : s'.miktar k + g = s.miktar k := by
+  unfold Stok.cikar at e
+  split at e
+  · cases e
+  · split at e
+    · cases e
+      rw [Stok.miktar_ayarla]
+      omega
+    · cases e
+
+theorem depoCikis_korunum {d d' : Durum} {s : Sinif} {g : Gram}
+    (e : depoCikis d s g = .ok d') : d'.stok.miktar s + g = d.stok.miktar s := by
+  unfold depoCikis at e
+  revert e
+  cases h : d.stok.cikar s g with
+  | ok st =>
+    intro e
+    try dsimp only at e
+    cases e
+    exact Stok.cikar_korunum h
+  | error err =>
+    intro e
+    try dsimp only at e
+    cases e
+
+/-! ## D4. Fiyat kilidi: yeni fiyat ilanı teslimatlara, hesaplara ve stoka dokunmaz.
+    "Tartımdan sonra fiyat değişirse?" sorusunun kanıtlı cevabı (B-06). -/
+theorem fiyatIlan_kilitli {d d' : Durum} {g : Gun} {s : Sinif} {f : Kurus}
+    (e : fiyatIlan d g s f = .ok d') :
+    d'.teslimatlar = d.teslimatlar ∧ d'.hesaplar = d.hesaplar ∧ d'.stok = d.stok := by
+  unfold fiyatIlan at e
+  split at e
+  · cases e
+  · cases e
+    exact ⟨rfl, rfl, rfl⟩
+
+/-! ## D5. Kesintiler sonrası net tutar brüt tutarı aşamaz. -/
+theorem net_le_brut (a : Ayarlar) (t : Tartim) (s : Sinif) (yb : Nat) (b : Kurus) :
+    (fiyatlamaYap a t s yb b).netTutar ≤ (fiyatlamaYap a t s yb b).brutTutar := by
+  simp only [fiyatlamaYap]
+  exact Nat.le_trans (Nat.sub_le _ _) (Nat.le_trans (Nat.sub_le _ _) (Nat.sub_le _ _))
+
+end Fistik

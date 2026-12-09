@@ -1,0 +1,97 @@
+<!-- baslik: Kapsam, aktörler ve kullanım senaryoları -->
+<p class="ozet">Sistem sınırı neyi bizim inşa ettiğimizi, neyle yalnızca konuştuğumuzu ayırır.
+Kutunun içi bizim işimiz; dışı uymak zorunda olduğumuz dünya.</p>
+
+<h2>Kapsam diyagramı</h2>
+<svg viewBox="0 0 900 460" role="img" aria-label="Kapsam diyagramı">
+  <defs><marker id="ok2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a4b1f"/></marker></defs>
+  <rect x="320" y="175" width="260" height="110" rx="14" fill="#fff3e3" stroke="#7a4b1f" stroke-width="3"/>
+  <text x="450" y="222" text-anchor="middle" font-size="16" font-weight="700">Fıstık Alım ve</text>
+  <text x="450" y="243" text-anchor="middle" font-size="16" font-weight="700">Ödeme Sistemi</text>
+  <text x="450" y="265" text-anchor="middle" font-size="12" fill="#555">(inşa ettiğimiz şey)</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="30" y="30" width="170" height="44" rx="8" fill="#fff" stroke="#999"/><text x="115" y="57">Üretici</text>
+    <rect x="365" y="20" width="170" height="44" rx="8" fill="#fff" stroke="#999"/><text x="450" y="47">Kantar operatörü</text>
+    <rect x="700" y="30" width="170" height="44" rx="8" fill="#fff" stroke="#999"/><text x="785" y="57">Kalite kontrol</text>
+    <rect x="30" y="208" width="170" height="44" rx="8" fill="#fff" stroke="#999"/><text x="115" y="235">Alım müdürü</text>
+    <rect x="700" y="208" width="170" height="44" rx="8" fill="#fff" stroke="#999"/><text x="785" y="235">Veznedar / muhasebe</text>
+    <rect x="30" y="390" width="170" height="44" rx="8" fill="#fff" stroke="#999"/><text x="115" y="417">Depo sorumlusu</text>
+    <rect x="365" y="400" width="170" height="44" rx="8" fill="#f1e8da" stroke="#999" stroke-dasharray="5 3"/><text x="450" y="427">Banka</text>
+    <rect x="700" y="390" width="170" height="44" rx="8" fill="#f1e8da" stroke="#999" stroke-dasharray="5 3"/><text x="785" y="417">Borsa / vergi / SGK</text>
+  </g>
+  <g stroke="#7a4b1f" stroke-width="1.8" fill="none" marker-end="url(#ok2)">
+    <line x1="160" y1="74" x2="360" y2="180"/>
+    <line x1="450" y1="64" x2="450" y2="172"/>
+    <line x1="760" y1="74" x2="560" y2="178"/>
+    <line x1="200" y1="230" x2="316" y2="230"/>
+    <line x1="700" y1="222" x2="584" y2="222"/>
+    <line x1="584" y1="245" x2="700" y2="245"/>
+    <line x1="316" y1="255" x2="200" y2="255"/>
+    <line x1="160" y1="390" x2="350" y2="288"/>
+    <line x1="450" y1="288" x2="450" y2="396"/>
+    <line x1="560" y1="285" x2="760" y2="386"/>
+  </g>
+  <g font-size="11" fill="#333">
+    <text x="175" y="118">kimlik, ad</text>
+    <text x="458" y="120">brüt, dara</text>
+    <text x="690" y="125">sınıf / ret, yabancı madde</text>
+    <text x="212" y="222">günlük fiyat</text>
+    <text x="596" y="214">avans, ödeme isteği</text>
+    <text x="596" y="262">ödenebilir, red sebebi</text>
+    <text x="212" y="270">günlük özet</text>
+    <text x="150" y="335">depo çıkışı</text>
+    <text x="458" y="350">ödeme kaydı (dış)</text>
+    <text x="690" y="340">kesinti tutarları (dış)</text>
+  </g>
+</svg>
+<p>Kesik çizgili kutular <b>dış sistemlerdir</b>: banka parayı gönderir, sistem yalnızca kaydı tutar (B-17).
+Kesinti oranlarını vergi mevzuatı ve borsa belirler; biz uyarız (Brooks'un <b>uyum</b> zorluğu).</p>
+
+<h2>Aktörler</h2>
+<table>
+<thead><tr><th>Aktör (rol)</th><th>Sistemle ne yapar?</th></tr></thead>
+<tbody>
+<tr><td>Üretici</td><td>Kayıt olur, fıstık teslim eder, avans ve ödeme alır. Sistemi doğrudan kullanmaz; işlemleri görevli girer.</td></tr>
+<tr><td>Kantar operatörü</td><td>Brüt ve dara ağırlığını girer.</td></tr>
+<tr><td>Kalite kontrol</td><td>Sınıf ve yabancı madde oranını ya da ret kararını girer.</td></tr>
+<tr><td>Alım müdürü</td><td>Günlük fiyatı ilan eder, üreticiyi askıya alır.</td></tr>
+<tr><td>Veznedar / muhasebe</td><td>Avans ve ödeme işlemlerini yapar.</td></tr>
+<tr><td>Depo sorumlusu</td><td>Depodan çıkışı girer.</td></tr>
+</tbody></table>
+<p>Aynı kişi iki rolü üstlenebilir (kantar operatörü kalite de kontrol edebilir); sistem açısından bunlar iki farklı roldür.</p>
+
+<h2>Kullanım senaryosu: "Teslimatı fiyatlandır"</h2>
+<div class="kart">
+<p><b>Birincil aktör:</b> Kalite kontrol · <b>Ön koşul:</b> teslimat "Tartıldı" durumunda.</p>
+<p><b>Ana akış</b></p>
+<ol>
+<li>Kalite kontrol teslimatı seçer, sınıfı ve yabancı madde oranını girer.</li>
+<li>Sistem oranın binde 0–1000 arasında olduğunu kontrol eder.</li>
+<li>Sistem teslim gününün o sınıf için en son fiyatını bulur ve kilitler.</li>
+<li>Sistem kabul miktarını, brüt tutarı, kesintileri ve net hakedişi hesaplar.</li>
+<li>Sistem hakedişi üreticinin hesabına, kabul miktarını depo stokuna ekler.</li>
+</ol>
+<p><b>Son koşul:</b> teslimat "Fiyatlandı"; hakediş ve stok güncel.</p>
+<p><b>Alternatif akışlar</b> (agent'ların en çok atladığı kısım)</p>
+<ul>
+<li>1a. Kalite ret: teslimat "Reddedildi" olur; hakediş ve stok değişmez (T08).</li>
+<li>2a. Oran 1000'den büyük: "Geçersiz oran" (T10).</li>
+<li>3a. O gün o sınıf için fiyat ilan edilmemiş: "Fiyat ilan edilmemiş"; teslimat Tartıldı'da bekler (T11).</li>
+<li>*a. Teslimat zaten Fiyatlandı / Reddedildi / İptal: "Geçersiz geçiş" (T09).</li>
+</ul>
+</div>
+
+<h2>Kullanıcı hikâyeleri</h2>
+<ul>
+<li>Bir <b>üretici</b> olarak, fıstığımın hangi fiyattan hesaplandığını teslim günü öğrenmek istiyorum, <b>böylece</b> fiyat sonradan düşse de alacağımın değişmeyeceğinden emin olayım. (B-06, D4)</li>
+<li>Bir <b>alım müdürü</b> olarak, gün içinde fiyatı güncelleyebilmek istiyorum, <b>böylece</b> piyasa değişince öğleden sonraki alımları doğru fiyattan yapayım. (B-10)</li>
+<li>Bir <b>veznedar</b> olarak, ödenebilir tutardan fazlasını ödeyememek istiyorum, <b>böylece</b> kasada açık oluşmasın. (T18, D1)</li>
+<li>Bir <b>depo sorumlusu</b> olarak, stokta olmayan fıstığın çıkışını yapamamak istiyorum, <b>böylece</b> kayıtlar depodaki gerçek miktarla uyuşsun. (T22, D3)</li>
+</ul>
+
+<h2>Kalite senaryosu</h2>
+<table>
+<thead><tr><th>Ne zaman?</th><th>Ne olunca?</th><th>Sistem ne yapmalı?</th><th>Ne kadar iyi?</th></tr></thead>
+<tbody>
+<tr><td>Hasat yoğunluğunda (günde 300 teslimat, varsayım)</td><td>Kalite kontrol kararı girildiğinde</td><td>Fiyatı kilitler, hakedişi hesaplar</td><td>Aynı girdi için her seferinde bayt bayt aynı sonuç; işlemlerin %99'u 1 saniyenin altında. Sayılar müşteriye sorulacak.</td></tr>
+</tbody></table>

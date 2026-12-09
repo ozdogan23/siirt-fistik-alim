@@ -1,0 +1,119 @@
+<!-- baslik: Alım masası -->
+<div id="uygulama">
+  <div class="ust-serit">
+    <div class="gun-sec">
+      <label for="gun">Sezon günü</label>
+      <button class="dugme ikincil" data-gun="-1" aria-label="Önceki gün">‹</button>
+      <input id="gun" type="number" min="1" value="1">
+      <button class="dugme ikincil" data-gun="1" aria-label="Sonraki gün">›</button>
+    </div>
+    <div class="ust-dugmeler">
+      <button class="dugme ikincil" id="ornek-yukle">Örnek verileri yükle</button>
+      <button class="dugme tehlike" id="sifirla">Sıfırla</button>
+    </div>
+  </div>
+
+  <div class="sayilar-acik" id="kpi"></div>
+
+  <div class="sekmeler" role="tablist">
+    <button class="sekme aktif" data-sekme="uretici">Üreticiler</button>
+    <button class="sekme" data-sekme="kantar">Kantar</button>
+    <button class="sekme" data-sekme="kalite">Kalite</button>
+    <button class="sekme" data-sekme="fiyat">Günlük fiyat</button>
+    <button class="sekme" data-sekme="kasa">Avans ve ödeme</button>
+    <button class="sekme" data-sekme="depo">Depo</button>
+    <button class="sekme" data-sekme="rapor">Raporlar</button>
+    <button class="sekme" data-sekme="gunluk">İşlem günlüğü</button>
+  </div>
+
+  <section class="panel aktif" id="p-uretici">
+    <div class="iki-kolon">
+      <form class="kart form" data-islem="uretici">
+        <h3>Yeni üretici</h3>
+        <label>Ad soyad <input name="ad" required placeholder="Ahmet Yılmaz"></label>
+        <label>T.C. kimlik no <input name="kimlik" required pattern="[0-9]{11}" placeholder="11 haneli"></label>
+        <button class="dugme">Kaydet</button>
+      </form>
+      <div class="kart"><h3>Kayıtlı üreticiler</h3><div id="t-uretici"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-kantar">
+    <div class="iki-kolon">
+      <form class="kart form" data-islem="tartim">
+        <h3>Kantar tartımı</h3>
+        <label>Üretici <select name="uretici" class="uretici-sec aktifler" required></select></label>
+        <label>Brüt (kg) <input name="brut" required inputmode="decimal" placeholder="105,0"></label>
+        <label>Dara (kg) <input name="dara" required inputmode="decimal" placeholder="5,0"></label>
+        <p class="ipucu">Net = brüt − dara. Aynı üretici aynı gün tekrar gelirse ayrı teslimat açılır.</p>
+        <button class="dugme">Tartımı kaydet</button>
+      </form>
+      <div class="kart"><h3>Bugünün teslimatları</h3><div id="t-kantar"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-kalite">
+    <div class="kart"><h3>Kalite kontrolü bekleyen teslimatlar</h3>
+      <p class="ipucu">Kabul edildiği anda o günün o sınıf için en son fiyatı kilitlenir; sonraki fiyat değişiklikleri bu teslimatı etkilemez.</p>
+      <div id="t-kalite"></div></div>
+  </section>
+
+  <section class="panel" id="p-fiyat">
+    <div class="iki-kolon">
+      <form class="kart form" data-islem="fiyat">
+        <h3>Fiyat ilanı (seçili gün)</h3>
+        <label>Sınıf <select name="sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
+        <label>Fiyat (TL / kg) <input name="fiyat" required inputmode="decimal" placeholder="300,00"></label>
+        <button class="dugme">İlan et</button>
+      </form>
+      <div class="kart"><h3>Geçerli fiyatlar</h3><div id="fiyat-kartlari" class="fiyat-kartlari"></div><h3>Fiyat geçmişi</h3><div id="t-fiyat"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-kasa">
+    <div class="iki-kolon">
+      <form class="kart form" data-islem="kasa">
+        <h3>Avans ve ödeme</h3>
+        <label>Üretici <select name="uretici" class="uretici-sec" required></select></label>
+        <div id="kasa-bilgi" class="kasa-bilgi"></div>
+        <label>Tutar (TL) <input name="tutar" required inputmode="decimal" placeholder="1.000,00"></label>
+        <div class="dugme-satiri">
+          <button class="dugme" name="tur" value="odeme">Ödeme yap</button>
+          <button class="dugme ikincil" name="tur" value="avans">Avans ver</button>
+        </div>
+        <p class="ipucu">Ödeme, ödenebilir tutarı aşamaz. Avans hakedişten düşülür; hakedişi aşan açık avansın bir sınırı vardır.</p>
+      </form>
+      <div class="kart"><h3>Üretici hesapları</h3><div id="t-kasa"></div></div>
+    </div>
+    <div class="kart"><h3>Kasa hareketleri</h3><div id="t-hareket"></div></div>
+  </section>
+
+  <section class="panel" id="p-depo">
+    <div class="iki-kolon">
+      <div class="kart"><h3>Depo stoku</h3><div id="depo-gorsel"></div></div>
+      <form class="kart form" data-islem="depo">
+        <h3>Depodan çıkış</h3>
+        <label>Sınıf <select name="sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
+        <label>Miktar (kg) <input name="kg" required inputmode="decimal" placeholder="100,0"></label>
+        <button class="dugme">Çıkışı kaydet</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel" id="p-rapor">
+    <div class="kart"><h3>Günlük alım özeti</h3><div id="rapor-grafik"></div><div id="t-rapor"></div></div>
+    <div class="kart"><h3>Üretici ekstresi</h3>
+      <label class="satir-ici">Üretici <select id="ekstre-sec" class="uretici-sec"></select></label>
+      <div id="t-ekstre"></div></div>
+  </section>
+
+  <section class="panel" id="p-gunluk">
+    <div class="kart"><h3>İşlem günlüğü</h3>
+      <p class="ipucu">Sistemin bütün geçmişi bu olay listesidir. Ekrandaki her rakam, bu liste Lean çekirdeğinde baştan oynatılarak hesaplanır.</p>
+      <div id="t-gunluk"></div></div>
+  </section>
+
+  <div id="bildirim" class="bildirim" role="status" aria-live="polite"></div>
+  <noscript><p class="ozet">Uygulama JavaScript ile çalışır.</p></noscript>
+</div>
+<script src="uygulama.js"></script>

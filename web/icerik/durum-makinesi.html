@@ -1,0 +1,50 @@
+<!-- baslik: Durum makinesi -->
+<p class="ozet">Bir teslimatın yaşam döngüsü. Aynı olay, teslimatın o anki durumuna göre farklı sonuç verir:
+"kabul et" isteği <b>Tartıldı</b> durumunda fiyatlama yapar, <b>Fiyatlandı</b> durumunda reddedilir.</p>
+
+<h2>Teslimat</h2>
+<svg viewBox="0 0 860 330" role="img" aria-label="Teslimat durum makinesi">
+  <defs><marker id="ok" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a4b1f"/></marker></defs>
+  <circle cx="40" cy="165" r="10" fill="#7a4b1f"/>
+  <line x1="50" y1="165" x2="150" y2="165" stroke="#7a4b1f" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="62" y="155" font-size="12">tartım</text>
+  <text x="56" y="185" font-size="11" fill="#555">[aktif, brüt &gt; dara]</text>
+  <rect x="150" y="135" width="140" height="60" rx="12" fill="#fff3e3" stroke="#7a4b1f" stroke-width="2"/>
+  <text x="220" y="170" font-size="15" text-anchor="middle" font-weight="700">Tartıldı</text>
+  <rect x="560" y="30" width="170" height="60" rx="12" fill="#e8f5e9" stroke="#2f7d32" stroke-width="4"/>
+  <text x="645" y="65" font-size="15" text-anchor="middle" font-weight="700">Fiyatlandı</text>
+  <rect x="560" y="135" width="170" height="60" rx="12" fill="#fde7e5" stroke="#b3261e" stroke-width="4"/>
+  <text x="645" y="170" font-size="15" text-anchor="middle" font-weight="700">Reddedildi</text>
+  <rect x="560" y="240" width="170" height="60" rx="12" fill="#eee" stroke="#555" stroke-width="4"/>
+  <text x="645" y="275" font-size="15" text-anchor="middle" font-weight="700">İptal edildi</text>
+  <path d="M290,150 C400,90 460,60 560,60" fill="none" stroke="#7a4b1f" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="300" y="72" font-size="12">kalite kabul</text>
+  <text x="300" y="87" font-size="11" fill="#555">[günün fiyatı var, binde 0–1000]</text>
+  <line x1="290" y1="165" x2="560" y2="165" stroke="#7a4b1f" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="380" y="158" font-size="12">kalite ret</text>
+  <path d="M290,180 C400,240 460,270 560,270" fill="none" stroke="#7a4b1f" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="350" y="265" font-size="12">iptal</text>
+  <text x="745" y="55" font-size="11" fill="#2f7d32">fiyat ve hakediş</text>
+  <text x="745" y="70" font-size="11" fill="#2f7d32">kilitlendi</text>
+  <text x="40" y="320" font-size="11" fill="#555">● başlangıç · kalın çerçeve: son durum · [ ] koşul</text>
+</svg>
+
+<h2>Geçiş tablosu</h2>
+<p>Diyagram yalnızca düşündüğümüz geçişleri gösterir; tablo düşünmediklerimizi görmeye zorlar.
+<b>—</b> bilinçli olarak reddedilen, <b>?</b> müşteriye sorulacak geçiştir. Her hücreden bir test türetildi.</p>
+<table>
+<thead><tr><th>Durum \ Olay</th><th>Kalite kabul</th><th>Kalite ret</th><th>İptal</th><th>Yeni fiyat ilanı</th></tr></thead>
+<tbody>
+<tr><td><b>Tartıldı</b></td><td>Fiyatlandı [fiyat varsa] (T07, T11)</td><td>Reddedildi (T08)</td><td>İptal edildi (T23)</td><td>Değişmez; fiyat henüz kilitli değil (T12)</td></tr>
+<tr><td><b>Fiyatlandı</b></td><td>— reddedilir (T09)</td><td>— reddedilir</td><td>? Düzeltme kaydı (B-09), şimdilik reddedilir (T24)</td><td>Değişmez, fiyat kilitli (T13, Kanıt D4)</td></tr>
+<tr><td><b>Reddedildi</b></td><td>— reddedilir (örnek gün, adım 16)</td><td>— reddedilir</td><td>? İade mi imha mı (B-22)</td><td>Etkisiz</td></tr>
+<tr><td><b>İptal edildi</b></td><td>— reddedilir</td><td>— reddedilir</td><td>— reddedilir</td><td>Etkisiz</td></tr>
+</tbody></table>
+
+<h2>Üretici</h2>
+<table>
+<thead><tr><th>Durum \ Olay</th><th>Tartım</th><th>Avans</th><th>Ödeme</th><th>Askıya al</th><th>Aktif et</th></tr></thead>
+<tbody>
+<tr><td><b>Aktif</b></td><td>Kabul (T04)</td><td>Kabul [limit içinde] (T15)</td><td>Kabul [ödenebilir içinde] (T17)</td><td>Askıda</td><td>Aktif (değişmez)</td></tr>
+<tr><td><b>Askıda</b></td><td>— reddedilir (T03)</td><td>— reddedilir</td><td>Kabul: eski borç ödenir (T19, B-03)</td><td>Askıda (değişmez)</td><td>Aktif</td></tr>
+</tbody></table>

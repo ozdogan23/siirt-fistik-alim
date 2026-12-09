@@ -1,0 +1,37 @@
+# Örnek sezon: 4 üretici, 3 gün. Para kuruş, ağırlık gram. Sınıf: 1, 2, 3
+uretici-kaydet 11111111110 Ahmet Yılmaz
+uretici-kaydet 22222222220 Ayşe Demir
+uretici-kaydet 33333333330 Mehmet Kaya
+uretici-kaydet 44444444440 Fatma Aksoy
+fiyat 1 1 30000
+fiyat 1 2 26000
+fiyat 1 3 20000
+tartim 1 1 105000 5000
+tartim 2 1 82500 2500
+tartim 3 1 40000 1000
+kabul 1 1 20
+kabul 2 2 35
+ret 3 nem oranı yüksek
+tartim 1 1 55000 5000
+fiyat 1 1 31000
+kabul 4 1 0
+avans 4 1 1500000
+fiyat 2 1 31500
+fiyat 2 2 27000
+fiyat 2 3 21000
+tartim 4 2 210000 10000
+tartim 3 2 62000 2000
+tartim 2 2 45500 500
+kabul 5 1 15
+kabul 6 3 40
+kabul 7 2 25
+odeme 1 2 2000000
+odeme 2 2 1500000
+fiyat 3 1 32000
+fiyat 3 2 27500
+fiyat 3 3 21500
+tartim 1 3 130000 6000
+tartim 4 3 98000 3000
+kabul 8 1 10
+depo-cikis 1 150000
+odeme 4 3 3000000

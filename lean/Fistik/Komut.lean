@@ -1,0 +1,113 @@
+/-
+  Dış dünyayla konuşma: olay satırlarını okur, sonucu JSON olarak yazar.
+  Web uygulaması yalnızca bu kapıdan geçer; kural burada değil, `adim`dadır.
+  Durum her istekte olay günlüğünden baştan hesaplanır: aynı günlük, aynı durum.
+-/
+import Fistik.Html
+
+namespace Fistik
+
+def sinifOku : String → Option Sinif
+  | "1" => some .birinci
+  | "2" => some .ikinci
+  | "3" => some .ucuncu
+  | _ => none
+
+def Sinif.no : Sinif → Nat
+  | .birinci => 1
+  | .ikinci => 2
+  | .ucuncu => 3
+
+/-- Satır biçimi README'de. Sayılar kuruş ve gramdır. -/
+def satirOku (s : String) : Option Olay :=
+  match (s.splitOn " ").filter (· ≠ "") with
+  | "uretici-kaydet" :: k :: ad => some (.ureticiKaydet (" ".intercalate ad) k)
+  | ["askiya-al", u] => do return .ureticiAskiyaAl (← u.toNat?)
+  | ["aktif-et", u] => do return .ureticiAktifEt (← u.toNat?)
+  | ["fiyat", g, s, f] => do return .fiyatIlan (← g.toNat?) (← sinifOku s) (← f.toNat?)
+  | ["tartim", u, g, b, d] => do return .tartim (← u.toNat?) (← g.toNat?) (← b.toNat?) (← d.toNat?)
+  | ["kabul", t, s, y] => do return .kalite (← t.toNat?) (.kabul (← sinifOku s) (← y.toNat?))
+  | "ret" :: t :: sebep => do return .kalite (← t.toNat?) (.ret (" ".intercalate sebep))
+  | "iptal" :: t :: sebep => do return .teslimatIptal (← t.toNat?) (" ".intercalate sebep)
+  | ["avans", u, g, t] => do return .avansVer (← u.toNat?) (← g.toNat?) (← t.toNat?)
+  | ["odeme", u, g, t] => do return .odemeYap (← u.toNat?) (← g.toNat?) (← t.toNat?)
+  | ["depo-cikis", s, g] => do return .depoCikis (← sinifOku s) (← g.toNat?)
+  | _ => none
+
+/-! ## Küçük bir JSON yazıcısı (dış kütüphane yok) -/
+
+def jstr (s : String) : String :=
+  "\"" ++ s.foldl (fun a c => a ++ (match c with
+    | '"' => "\\\""
+    | '\\' => "\\\\"
+    | '\n' => "\\n"
+    | '\r' => ""
+    | '\t' => " "
+    | c => c.toString)) "" ++ "\""
+
+def jobj (alanlar : List (String × String)) : String :=
+  "{" ++ ",".intercalate (alanlar.map fun p => jstr p.1 ++ ":" ++ p.2) ++ "}"
+
+def jarr (xs : List String) : String := "[" ++ ",".intercalate xs ++ "]"
+
+def jbool (b : Bool) : String := if b then "true" else "false"
+
+def fiyatlamaJson (f : Fiyatlama) : String :=
+  jobj [("sinif", toString f.sinif.no), ("yabanciBinde", toString f.yabanciBinde),
+        ("kabulGram", toString f.kabulGram), ("birimFiyat", toString f.birimFiyat),
+        ("brutTutar", toString f.brutTutar), ("stopaj", toString f.stopaj),
+        ("borsa", toString f.borsa), ("bagkur", toString f.bagkur), ("netTutar", toString f.netTutar)]
+
+def teslimatJson (t : Teslimat) : String :=
+  let (sebep, fiyat) := match t.durum with
+    | .fiyatlandi f => ("", fiyatlamaJson f)
+    | .reddedildi s => (s, "null")
+    | .iptal s => (s, "null")
+    | .tartildi => ("", "null")
+  jobj [("id", toString t.id), ("uretici", toString t.uretici), ("gun", toString t.gun),
+        ("brut", toString t.tartim.brut), ("dara", toString t.tartim.dara), ("net", toString t.tartim.net),
+        ("durum", jstr t.durum.ad), ("sebep", jstr sebep), ("fiyatlama", fiyat)]
+
+def ureticiJson (d : Durum) (u : Uretici) : String :=
+  let h := d.hesapBul u.id
+  jobj [("id", toString u.id), ("ad", jstr u.ad), ("kimlikNo", jstr u.kimlikNo),
+        ("aktif", jbool (u.durum == UreticiDurumu.aktif)),
+        ("hakedis", toString h.hakedis), ("avans", toString h.avans), ("odenen", toString h.odenen),
+        ("odenebilir", toString h.odenebilir), ("acikAvans", toString h.acikAvans)]
+
+def ozetJson (o : GunlukOzet) : String :=
+  jobj [("gun", toString o.gun), ("teslimatSayisi", toString o.teslimatSayisi),
+        ("netGram", toString o.netGram), ("kabulGram", toString o.kabulGram),
+        ("brutTutar", toString o.brutTutar), ("kesinti", toString o.kesinti), ("netTutar", toString o.netTutar)]
+
+def durumJson (d : Durum) : String :=
+  jobj [
+    ("ureticiler", jarr (d.ureticiler.map (ureticiJson d))),
+    ("teslimatlar", jarr (d.teslimatlar.map teslimatJson)),
+    ("fiyatlar", jarr (d.fiyatlar.map fun f =>
+      jobj [("gun", toString f.gun), ("sinif", toString f.sinif.no), ("kurusKg", toString f.kurusKg)])),
+    ("stok", jobj [("1", toString d.stok.birinci), ("2", toString d.stok.ikinci), ("3", toString d.stok.ucuncu)]),
+    ("odemeler", jarr (d.odemeler.map fun o =>
+      jobj [("uretici", toString o.uretici), ("gun", toString o.gun),
+            ("tur", jstr (if o.tur == OdemeTuru.avans then "avans" else "odeme")), ("tutar", toString o.tutar)])),
+    ("gunler", jarr ((gunler d).map fun g => ozetJson (gunlukOzet d g))),
+    ("ayarlar", jobj [("stopajBinde", toString d.ayarlar.stopajBinde), ("borsaBinde", toString d.ayarlar.borsaBinde),
+                      ("bagkurBinde", toString d.ayarlar.bagkurBinde), ("acikAvansLimiti", toString d.ayarlar.acikAvansLimiti)])
+  ]
+
+/-- Olay günlüğünü baştan oynatır. Reddedilen satır durumu değiştirmez. -/
+def jsonCalistir (satirlar : List String) : String :=
+  let sonuc := satirlar.foldl (fun (acc : Durum × List String) ham =>
+    let (d, liste) := acc
+    let s := ham.trim
+    if s.isEmpty || s.startsWith "#" then acc
+    else match satirOku s with
+      | none => (d, liste ++ [jobj [("satir", jstr s), ("tamam", "false"), ("mesaj", jstr "Satır anlaşılmadı.")]])
+      | some o =>
+        match adim d o with
+        | .ok d' => (d', liste ++ [jobj [("satir", jstr s), ("tamam", "true"), ("mesaj", jstr o.aciklama)]])
+        | .error e => (d, liste ++ [jobj [("satir", jstr s), ("tamam", "false"), ("mesaj", jstr e.mesaj)]]))
+    (({} : Durum), ([] : List String))
+  jobj [("sonuclar", jarr sonuc.2), ("durum", durumJson sonuc.1)]
+
+end Fistik

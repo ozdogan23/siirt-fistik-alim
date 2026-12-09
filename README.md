@@ -1,0 +1,68 @@
+# Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
+
+BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı; web sitesi aynı Lean programından üretilir.
+
+## Klasörler
+
+| Yol | İçerik |
+| --- | --- |
+| `lean/Fistik/Tipler.lean` | Sözlük: üretici, teslimat, durum makinesi, hata türleri, ayarlar |
+| `lean/Fistik/Kurallar.lean` | Fiyat ve kesinti hesabı, hesap (kanıt alanıyla), stok |
+| `lean/Fistik/Sistem.lean` | `adim : Durum → Olay → Except Hata Durum` ve 10 işlem |
+| `lean/Fistik/Rapor.lean` | Günlük özet, para/ağırlık biçimleri, hata mesajları |
+| `lean/Fistik/Testler.lean` | 24 Given-When-Then kabul testi (8 konu) |
+| `lean/Fistik/Kanitlar.lean` | 5 değişmezin Lean kanıtı |
+| `lean/Fistik/Html.lean` | Site üretimi (test sonuçları ve örnek gün sayfası koddan hesaplanır) |
+| `lean/Main.lean` | Komut satırı: `test`, `site`, `calistir` |
+| `web/icerik/` | Spesifikasyon sayfaları: kapsam, durum makinesi, belirsizlik kaydı, kanıtlar |
+| `ornek/olaylar.txt` | Örnek sezon (4 üretici, 3 gün) |
+| `web/icerik/index.html`, `uygulama.js` | Alım masası: çalışan uygulama ekranı |
+| `web/sunucu.py` | İnce HTTP kuryesi: istekleri `fistik json`'a iletir, kural içermez |
+| `veri/olaylar.txt` | Uygulamanın olay günlüğü (çalışınca oluşur) |
+
+## Çalıştırma
+
+Lean kurulumu: https://lean-lang.org/install (VS Code eklentisi elan'ı kurar).
+
+```
+cd lean
+lake build                                  # derler, bütün kanıtları kontrol eder
+lake exe fistik test                        # kabul testleri; biri kalırsa çıkış kodu 1
+lake exe fistik site ../web/icerik ../site  # siteyi ../site klasörüne üretir
+lake exe fistik calistir < ../ornek/olaylar.txt
+lake exe fistik json < ../ornek/olaylar.txt    # uygulamanın kullandığı JSON çıktısı
+```
+
+Ardından uygulamayı başlatın:
+
+```
+cd ..
+python3 web/sunucu.py     # http://localhost:8080
+```
+
+Alım masasında "Örnek verileri yükle" düğmesi örnek sezonu yükler.
+
+## Belirlenimcilik nasıl gösterilir?
+
+```
+lake exe fistik site ../web/icerik ../site
+lake exe fistik site ../web/icerik ../site2
+diff -r ../site ../site2      # fark yok
+```
+
+## Olay satırı biçimi (`calistir`)
+
+```
+uretici-kaydet <kimlik> <ad soyad>
+askiya-al <üretici> | aktif-et <üretici>
+fiyat <gün> <sınıf 1-3> <kuruş/kg>
+tartim <üretici> <gün> <brüt gram> <dara gram>
+kabul <teslimat> <sınıf 1-3> <yabancı madde binde>
+ret <teslimat> <sebep>
+iptal <teslimat> <sebep>
+avans <üretici> <gün> <kuruş>
+odeme <üretici> <gün> <kuruş>
+depo-cikis <sınıf 1-3> <gram>
+```
+
+Hocanın arayüz sözleşmesi farklı bir biçim isterse yalnızca `Main.lean` içindeki `satirOku` değişir; çekirdek aynı kalır.

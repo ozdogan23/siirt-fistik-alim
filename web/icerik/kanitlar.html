@@ -1,0 +1,39 @@
+<!-- baslik: Kanıtlar -->
+<p class="ozet">Testler birkaç örneği dener; kanıt <b>her</b> girdi için geçerlidir.
+İki öğrenci son yer için aynı anda bassa 1.680 sıralama vardır; elle test bunların birkaçını dener.
+Lean bu teoremleri derleme sırasında kontrol eder: biri yanlışsa proje derlenmez.</p>
+
+<div class="kart"><h2>D1. Ödenen tutar hakedişi aşamaz</h2>
+<pre>structure Hesap where
+  hakedis : Kurus
+  avans   : Kurus
+  odenen  : Kurus
+  odenen_le_hakedis : odenen ≤ hakedis   -- kanıt alanı</pre>
+<p><b>Türkçesi:</b> Bir hesap kaydı oluşturmak için "ödenen ≤ hakediş" olduğunun kanıtını da vermek zorundasınız.
+Kuralı bozan hesap yazılamaz; bu yüzden sistemdeki her hesap için kural her an doğrudur (değişmez).
+Fişin prize ters girmemesi gibi: hata dikkatle değil, şekille engellenir.</p></div>
+
+<div class="kart"><h2>D2. Ödeme sonrası: ödenen + avans ≤ hakediş</h2>
+<pre>theorem Hesap.ode_sonrasi (e : h.ode t = .ok h') :
+    h'.odenen + h'.avans ≤ h'.hakedis</pre>
+<p><b>Türkçesi:</b> Bir ödeme kabul edildiyse, avans da hesaba katıldığında üreticiye fazla para çıkmamıştır.</p></div>
+
+<div class="kart"><h2>D3. Depo çıkışı kütleyi korur</h2>
+<pre>theorem depoCikis_korunum (e : depoCikis d s g = .ok d') :
+    d'.stok.miktar s + g = d.stok.miktar s</pre>
+<p><b>Türkçesi:</b> Kabul edilen her çıkıştan sonra yeni stok + çıkan miktar = eski stok. Stokta olmayan fıstık çıkamaz.</p></div>
+
+<div class="kart"><h2>D4. Fiyat kilidi</h2>
+<pre>theorem fiyatIlan_kilitli (e : fiyatIlan d g s f = .ok d') :
+    d'.teslimatlar = d.teslimatlar ∧ d'.hesaplar = d.hesaplar ∧ d'.stok = d.stok</pre>
+<p><b>Türkçesi:</b> "Tartımdan sonra fiyat değişirse?" sorusunun cevabı: yeni bir fiyat ilanı hiçbir teslimatı, hesabı ve stoku değiştirmez.
+Fiyat yalnızca kalite kararı anında okunur.</p></div>
+
+<div class="kart"><h2>D5. Net tutar brüt tutarı aşmaz</h2>
+<pre>theorem net_le_brut : (fiyatlamaYap a t s yb b).netTutar ≤ (fiyatlamaYap a t s yb b).brutTutar</pre>
+<p><b>Türkçesi:</b> Kesinti oranları ne olursa olsun (değişiklik talebi gelse de) üreticinin net alacağı brütü geçemez.</p></div>
+
+<h2>Belirlenimcilik</h2>
+<p>Çekirdekteki fonksiyonların hiçbiri <code>IO</code> kullanmaz: saat okumaz, dosya açmaz, rastgele sayı üretmez.
+Lean'de saf bir fonksiyon aynı girdiye her zaman aynı çıktıyı verir. Bunu site üzerinden de görebilirsiniz: site iki kez üretilip
+karşılaştırıldığında dosyalar bayt bayt aynıdır (<code>sha256sum site/*</code>).</p>

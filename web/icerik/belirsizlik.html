@@ -1,0 +1,41 @@
+<!-- baslik: Belirsizlik kaydı -->
+<p class="ozet">Problem tanımı bilerek eksik ve belirsiz yazıldı. Her belirsizliği türüyle kaydettik,
+olası yorumlarını yazdık ve sistemde hangi yorumu uyguladığımızı belirttik.
+<b>Soruları LLM bulabilir, cevapları paydaş verir</b>: müşteriden cevap gelmeyenler <span class="etiket acik">AÇIK</span> olarak işaretli
+ve hepsi kodda tek bir yerden değiştirilebilir.</p>
+
+<table>
+<thead><tr><th>No</th><th>Konu</th><th>Belirsiz ifade / soru</th><th>Tür</th><th>Olası yorumlar</th><th>Sistemdeki karar</th><th>Durum</th></tr></thead>
+<tbody>
+<tr><td>B-01</td><td>Üretici kaydı</td><td>"Üretici" kim: kişi mi, aile işletmesi mi?</td><td>Gönderim</td><td>(a) T.C. kimlik no ile tek kişi (b) işletme / vergi no</td><td>(a) Kimlik no tekil anahtar.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-02</td><td>Üretici kaydı</td><td>Aynı kişi ikinci kez kaydolursa?</td><td>Eksiklik</td><td>(a) reddet (b) eski kaydı güncelle</td><td>(a) Reddedilir. Test T02.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-03</td><td>Üretici kaydı</td><td>"Askıya alınan üreticiyle işlem yapılmaz." Hangi işlem?</td><td>Kapsam</td><td>(a) hiçbir işlem (b) yeni teslimat ve avans yok, eski hakediş ödenir</td><td>(b) Askı yeni işi durdurur, borcu değil. T03, T19.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-04</td><td>Kantar</td><td>Dara nasıl belirlenir?</td><td>Eksiklik</td><td>(a) araç/çuval tartılır (b) çuval başına sabit kg</td><td>(a) Operatör dara değerini girer; dara ≥ brüt reddedilir. T05.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-05</td><td>Kantar</td><td>Aynı üretici aynı gün iki kez teslimat yaparsa? (problem tanımındaki örnek)</td><td>Eksiklik</td><td>(a) iki ayrı teslimat (b) günlük tek teslimatta birleştir (c) ikinciyi reddet</td><td>(a) Ayrı kayıt, ayrı kalite kararı, ikisi de o günün fiyatıyla. T06, T23.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-06</td><td>Günlük fiyat</td><td>Tartımdan sonra fiyat değişirse hangi fiyat geçerli? (problem tanımındaki örnek)</td><td>Muğlaklık</td><td>(a) tartım anındaki (b) kalite kararı anındaki (c) gün sonu (d) ödeme günü</td><td>(b) Kalite kararı anında, teslim gününün en son ilan edilen fiyatı kilitlenir. Sonraki ilan kilitli teslimatı değiştiremez (Kanıt D4). T12, T13.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-07</td><td>Kalite</td><td>Kaç kalite sınıfı var, ölçüt ne?</td><td>Eksiklik</td><td>(a) 3 sınıf + ret (b) boyuta göre kalibre</td><td>(a) 1., 2., 3. sınıf ve ret. Ret bir sınıf değil, ayrı karar.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-08</td><td>Kalite</td><td>"Fire düşülür." Nereden, nasıl?</td><td>Sözcüksel</td><td>(a) kantar netinden binde oran (b) sabit kg</td><td>(a) Kabul = net × (1000 − binde) / 1000. Binde 0–1000 dışı reddedilir. T07, T10.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-09</td><td>Kalite / Rapor</td><td>Fiyatlanmış teslimatta hata fark edilirse?</td><td>Eksiklik</td><td>(a) silinir (b) iptal (c) ters kayıt ile düzeltilir</td><td>Şimdilik reddedilir; düzeltme kaydı müşteriye sorulacak. T24.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-10</td><td>Günlük fiyat</td><td>"Fiyat her gün belirlenir." Gün içinde değişebilir mi?</td><td>Kapsam</td><td>(a) günde bir (b) gün içinde güncellenebilir</td><td>(b) Güncellenebilir; en son ilan geçerli.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-11</td><td>Günlük fiyat</td><td>Fiyat ilan edilmeden teslimat gelirse?</td><td>Eksiklik</td><td>(a) tartım alınmaz (b) tartım alınır, fiyatlama bekler</td><td>(b) Tartım alınır; kalite kararı fiyat ilanını bekler. T11.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-12</td><td>Avans</td><td>"Üreticiye makul miktarda avans verilir."</td><td>Muğlaklık</td><td>(a) sabit limit (b) hakedişe oranla (c) limitsiz</td><td>Açık avans (hakedişi aşan kısım) en çok 50.000 TL; tutar <code>Ayarlar</code>'da. T15, T16.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-13</td><td>Avans</td><td>Avans nasıl geri alınır?</td><td>Eksiklik</td><td>(a) hakedişten mahsup (b) nakit iade (c) faizli</td><td>(a) Faizsiz, ödenebilir tutardan düşülür. T17.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-14</td><td>Kesintiler</td><td>"Yasal kesintiler yapılır." Hangileri, hangi oranla?</td><td>Eksiklik</td><td>Gelir vergisi stopajı, borsa tescil ücreti, Bağ-Kur prim kesintisi; oranlar ürüne ve üreticiye göre değişebilir</td><td>Örnek oranlar: %2, binde 2, %1. Hepsi <code>Ayarlar</code>'da tek yerde. T14.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-15</td><td>Kesintiler</td><td>Kuruş küsuratı nasıl yuvarlanır?</td><td>Eksiklik</td><td>(a) aşağı (b) en yakına (c) yukarı</td><td>(a) Her adımda aşağı. Para ondalık değil kuruş olarak tam sayı.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-16</td><td>Ödeme</td><td>Ödeme parça parça yapılabilir mi?</td><td>Kapsam</td><td>(a) yalnız tamamı (b) kısmi</td><td>(b) Kısmi; ödenebilirden fazlası reddedilir. T17, T18.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-17</td><td>Ödeme</td><td>"Ödeme yapılır." Nakit mi, banka mı?</td><td>Kapsam</td><td>(a) sistem parayı gönderir (b) sistem yalnız kaydeder</td><td>(b) Banka dış aktör; sistem ödeme kaydını tutar (<a href="kapsam.html">kapsam</a>).</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-18</td><td>Depo</td><td>Depo stoku neyin toplamı: kantar neti mi, kabul edilen mi?</td><td>Gönderim</td><td>(a) kantar neti (b) kabul edilen (yabancı madde düşülmüş)</td><td>(b) Sınıf bazında kabul edilen miktar. Reddedilen stoka girmez. T20, T08.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-19</td><td>Depo</td><td>Depodan çıkış (satış/sevk) sistemin işi mi?</td><td>Kapsam</td><td>(a) yalnız miktar düşer (b) satış faturası da kesilir</td><td>(a) Yalnız miktar; stoktan fazla çıkış reddedilir. T21, T22.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-20</td><td>Raporlama</td><td>"Günlük rapor." Hangi teslimatlar sayılır?</td><td>Kapsam</td><td>(a) hepsi (b) iptal hariç (c) yalnız fiyatlananlar</td><td>Sayı ve kantar neti iptal hariç; tutarlar yalnız fiyatlananlardan. T23.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-21</td><td>Genel</td><td>"Gün" ne zaman başlar ve biter?</td><td>Sözcüksel</td><td>(a) gece yarısı (b) mesai başı-sonu (c) kantar kapanışı</td><td>Gün, olayın içinde girdi olarak gelir; sistem saati okumaz. Kararı veren dış dünya.</td><td><span class="etiket acik">AÇIK</span></td></tr>
+<tr><td>B-22</td><td>Kalite</td><td>Ret edilen fıstık üreticiye iade mi edilir, imha mı?</td><td>Eksiklik</td><td>(a) iade (b) imha (c) düşük fiyatla alım</td><td>Ret: hakediş yok, stok yok. Sonrası sistem dışı. Geçiş tablosunda "?".</td><td><span class="etiket acik">AÇIK</span></td></tr>
+</tbody></table>
+
+<h2>Müşteri saatinde sorulacak sorular</h2>
+<p>İyi soru somut bir senaryo verir, seçenekleri açar ve nedenini sorar:</p>
+<ol>
+<li>"Ahmet Bey sabah 100 kg getirdi, öğlen fiyat 300'den 320 TL'ye çıktı, kalite kontrol 14:00'te bitti. Ahmet Bey'e hangi fiyattan ödersiniz: tartım anındaki mi, kalite anındaki mi, gün sonundaki mi? Neden?" (B-06)</li>
+<li>"Bir üretici aynı gün iki araçla geldi. İkinci aracın fıstığı daha nemli. Bunları tek teslimat olarak mı görüyorsunuz, iki ayrı teslimat olarak mı?" (B-05)</li>
+<li>"Hakedişi 20.000 TL olan bir üretici 60.000 TL avans isterse ne yaparsınız? Sınırı kim, neye göre koyuyor?" (B-12)</li>
+<li>"Ödemesi yapılmış bir teslimatta kantarın 5 kg hatalı olduğu anlaşıldı. Kaydı nasıl düzeltirsiniz?" (B-09)</li>
+</ol>
