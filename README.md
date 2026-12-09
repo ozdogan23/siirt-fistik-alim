@@ -10,8 +10,8 @@ BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı;
 | `lean/Fistik/Kurallar.lean` | Fiyat ve kesinti hesabı, hesap (kanıt alanıyla), stok |
 | `lean/Fistik/Sistem.lean` | `adim : Durum → Olay → Except Hata Durum` ve 10 işlem |
 | `lean/Fistik/Rapor.lean` | Günlük özet, para/ağırlık biçimleri, hata mesajları |
-| `lean/Fistik/Testler.lean` | 24 Given-When-Then kabul testi (8 konu) |
-| `lean/Fistik/Kanitlar.lean` | 5 değişmezin Lean kanıtı |
+| `lean/Fistik/Testler.lean` | 34 Given-When-Then kabul testi (8 konu + satış) |
+| `lean/Fistik/Kanitlar.lean` | 9 değişmezin Lean kanıtı |
 | `lean/Fistik/Html.lean` | Belge üretimi (test sonuçları ve örnek gün sayfası koddan hesaplanır) |
 | `lean/Main.lean` | Komut satırı: `test`, `site`, `belgeler`, `calistir`, `json` |
 | `web/uygulama/` | Web uygulaması: panel, üretici, kantar, kalite, fiyat, kasa, depo, rapor ekranları |
@@ -68,6 +68,12 @@ iptal <teslimat> <sebep>
 avans <üretici> <gün> <kuruş>
 odeme <üretici> <gün> <kuruş>
 depo-cikis <sınıf 1-3> <gram>
+musteri-kaydet <vergi no> <toptanci|kuruyemisci> <ad>
+satis-fiyat <gün> <sınıf 1-3> <kuruş/kg>
+siparis <müşteri> <gün> <sınıf 1-3> <gram>
+sevk <sipariş> <gün>
+siparis-iptal <sipariş> <sebep>
+tahsilat <müşteri> <gün> <kuruş>
 ```
 
-Hocanın arayüz sözleşmesi farklı bir biçim isterse yalnızca `Main.lean` içindeki `satirOku` değişir; çekirdek aynı kalır.
+Arayüz sözleşmesi farklı bir biçim isterse yalnızca `Komut.lean` içindeki `satirOku` değişir; çekirdek aynı kalır.

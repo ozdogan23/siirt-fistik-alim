@@ -1,4 +1,4 @@
-# Örnek sezon: 4 üretici, 3 gün. Para kuruş, ağırlık gram. Sınıf: 1, 2, 3
+# Örnek sezon: 4 üretici, 3 müşteri, 3 gün. Para kuruş, ağırlık gram. Sınıf: 1, 2, 3
 uretici-kaydet 11111111110 Ahmet Yılmaz
 uretici-kaydet 22222222220 Ayşe Demir
 uretici-kaydet 33333333330 Mehmet Kaya
@@ -25,6 +25,15 @@ tartim 2 2 45500 500
 kabul 5 1 15
 kabul 6 3 40
 kabul 7 2 25
+musteri-kaydet 1234567890 toptanci Botan Kuruyemiş Toptan
+musteri-kaydet 9876543210 kuruyemisci Kervan Kuruyemiş
+musteri-kaydet 5554443330 toptanci Dicle Gıda Toptan
+satis-fiyat 2 1 40000
+satis-fiyat 2 2 34000
+satis-fiyat 2 3 27000
+siparis 1 2 1 120000
+siparis 2 2 2 40000
+sevk 1 2
 odeme 1 2 2000000
 odeme 2 2 1500000
 fiyat 3 1 32000
@@ -33,5 +42,13 @@ fiyat 3 3 21500
 tartim 1 3 130000 6000
 tartim 4 3 98000 3000
 kabul 8 1 10
-depo-cikis 1 150000
 odeme 4 3 3000000
+satis-fiyat 3 1 41000
+satis-fiyat 3 2 35000
+satis-fiyat 3 3 27500
+sevk 2 3
+siparis 3 3 1 150000
+sevk 3 3
+siparis 2 3 3 30000
+tahsilat 1 3 3000000
+tahsilat 2 3 1373600

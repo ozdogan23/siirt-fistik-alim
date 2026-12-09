@@ -122,6 +122,12 @@ def Olay.aciklama : Olay → String
   | .avansVer u g t => s!"{g}. gün üretici {u}'e {tl t} avans"
   | .odemeYap u g t => s!"{g}. gün üretici {u}'e {tl t} ödeme"
   | .depoCikis s g => s!"Depodan {kg g} {s.ad} çıkış"
+  | .musteriKaydet ad v t => s!"Müşteri kaydı: {ad} ({t.ad}, vergi no {v})"
+  | .satisFiyatIlan g s f => s!"{g}. gün {s.ad} satış fiyatı ilan edilir: {tl f}/kg"
+  | .siparisAl m g s gr => s!"{g}. gün müşteri {m} siparişi: {kg gr} {s.ad}"
+  | .sevkEt sp g => s!"{g}. gün sipariş {sp} sevk edilir, fatura kesilir"
+  | .siparisIptal sp sb => s!"Sipariş {sp} iptal ({sb})"
+  | .tahsilat m g t => s!"{g}. gün müşteri {m}'den {tl t} tahsilat"
 
 /-- Gerçek bir gündeki gibi: reddedilen işlem durumu değiştirmez, gün devam eder. -/
 def izliCalistir (d : Durum) (os : List Olay) : Durum × List (Olay × Option Hata) :=

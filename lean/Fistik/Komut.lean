@@ -18,6 +18,15 @@ def Sinif.no : Sinif → Nat
   | .ikinci => 2
   | .ucuncu => 3
 
+def turOku : String → Option MusteriTuru
+  | "toptanci" => some .toptanci
+  | "kuruyemisci" => some .kuruyemisci
+  | _ => none
+
+def MusteriTuru.kod : MusteriTuru → String
+  | .toptanci => "toptanci"
+  | .kuruyemisci => "kuruyemisci"
+
 /-- Satır biçimi README'de. Sayılar kuruş ve gramdır. -/
 def satirOku (s : String) : Option Olay :=
   match (s.splitOn " ").filter (· ≠ "") with
@@ -32,6 +41,12 @@ def satirOku (s : String) : Option Olay :=
   | ["avans", u, g, t] => do return .avansVer (← u.toNat?) (← g.toNat?) (← t.toNat?)
   | ["odeme", u, g, t] => do return .odemeYap (← u.toNat?) (← g.toNat?) (← t.toNat?)
   | ["depo-cikis", s, g] => do return .depoCikis (← sinifOku s) (← g.toNat?)
+  | "musteri-kaydet" :: v :: tur :: ad => do return .musteriKaydet (" ".intercalate ad) v (← turOku tur)
+  | ["satis-fiyat", g, s, f] => do return .satisFiyatIlan (← g.toNat?) (← sinifOku s) (← f.toNat?)
+  | ["siparis", m, g, s, gr] => do return .siparisAl (← m.toNat?) (← g.toNat?) (← sinifOku s) (← gr.toNat?)
+  | ["sevk", sp, g] => do return .sevkEt (← sp.toNat?) (← g.toNat?)
+  | "siparis-iptal" :: sp :: sebep => do return .siparisIptal (← sp.toNat?) (" ".intercalate sebep)
+  | ["tahsilat", m, g, t] => do return .tahsilat (← m.toNat?) (← g.toNat?) (← t.toNat?)
   | _ => none
 
 /-! ## Küçük bir JSON yazıcısı (dış kütüphane yok) -/
@@ -75,6 +90,21 @@ def ureticiJson (d : Durum) (u : Uretici) : String :=
         ("hakedis", toString h.hakedis), ("avans", toString h.avans), ("odenen", toString h.odenen),
         ("odenebilir", toString h.odenebilir), ("acikAvans", toString h.acikAvans)]
 
+def musteriJson (d : Durum) (m : Musteri) : String :=
+  let c := d.cariBul m.id
+  jobj [("id", toString m.id), ("ad", jstr m.ad), ("vergiNo", jstr m.vergiNo), ("tur", jstr m.tur.kod),
+        ("turAd", jstr m.tur.ad), ("borc", toString c.borc), ("tahsil", toString c.tahsil), ("kalan", toString c.kalan)]
+
+def siparisJson (sp : Siparis) : String :=
+  let (sebep, fatura) := match sp.durum with
+    | .sevkedildi f => ("", jobj [("sevkGunu", toString f.sevkGunu), ("tutar", toString f.tutar),
+                                  ("kdv", toString f.kdv), ("toplam", toString f.toplam)])
+    | .iptal s => (s, "null")
+    | .acik => ("", "null")
+  jobj [("id", toString sp.id), ("musteri", toString sp.musteri), ("gun", toString sp.gun),
+        ("sinif", toString sp.sinif.no), ("gram", toString sp.gram), ("birimFiyat", toString sp.birimFiyat),
+        ("durum", jstr sp.durum.ad), ("sebep", jstr sebep), ("fatura", fatura)]
+
 def ozetJson (o : GunlukOzet) : String :=
   jobj [("gun", toString o.gun), ("teslimatSayisi", toString o.teslimatSayisi),
         ("netGram", toString o.netGram), ("kabulGram", toString o.kabulGram),
@@ -91,8 +121,15 @@ def durumJson (d : Durum) : String :=
       jobj [("uretici", toString o.uretici), ("gun", toString o.gun),
             ("tur", jstr (if o.tur == OdemeTuru.avans then "avans" else "odeme")), ("tutar", toString o.tutar)])),
     ("gunler", jarr ((gunler d).map fun g => ozetJson (gunlukOzet d g))),
+    ("musteriler", jarr (d.musteriler.map (musteriJson d))),
+    ("siparisler", jarr (d.siparisler.map siparisJson)),
+    ("satisFiyatlari", jarr (d.satisFiyatlari.map fun f =>
+      jobj [("gun", toString f.gun), ("sinif", toString f.sinif.no), ("kurusKg", toString f.kurusKg)])),
+    ("tahsilatlar", jarr (d.tahsilatlar.map fun t =>
+      jobj [("musteri", toString t.musteri), ("gun", toString t.gun), ("tutar", toString t.tutar)])),
     ("ayarlar", jobj [("stopajBinde", toString d.ayarlar.stopajBinde), ("borsaBinde", toString d.ayarlar.borsaBinde),
-                      ("bagkurBinde", toString d.ayarlar.bagkurBinde), ("acikAvansLimiti", toString d.ayarlar.acikAvansLimiti)])
+                      ("bagkurBinde", toString d.ayarlar.bagkurBinde), ("acikAvansLimiti", toString d.ayarlar.acikAvansLimiti),
+                      ("kdvBinde", toString d.ayarlar.kdvBinde), ("musteriKrediLimiti", toString d.ayarlar.musteriKrediLimiti)])
   ]
 
 /-- Olay günlüğünü baştan oynatır. Reddedilen satır durumu değiştirmez. -/

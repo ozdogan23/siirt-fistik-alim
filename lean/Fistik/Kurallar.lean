@@ -62,6 +62,39 @@ def avansVer (h : Hesap) (limit t : Kurus) : Except Hata Hesap :=
 
 end Hesap
 
+/-- Satış faturası: mal bedeli = gram * kuruş/kg / 1000 (aşağı yuvarlanır), üstüne KDV. -/
+def faturaKes (a : Ayarlar) (gun : Gun) (g : Gram) (birim : Kurus) : Fatura :=
+  let tutar := g * birim / 1000
+  let kdv := binde tutar a.kdvBinde
+  { sevkGunu := gun, tutar := tutar, kdv := kdv, toplam := tutar + kdv }
+
+/-- Müşterinin cari hesabı. Son alan bir KANIT: tahsil edilen, faturalanandan fazla olamaz. -/
+structure Cari where
+  musteri : MusteriId
+  borc : Kurus      -- kesilen faturaların toplamı
+  tahsil : Kurus    -- müşteriden alınan ödemeler
+  tahsil_le_borc : tahsil ≤ borc
+
+namespace Cari
+
+def bos (m : MusteriId) : Cari := ⟨m, 0, 0, Nat.le_refl 0⟩
+
+/-- Müşterinin henüz ödemediği tutar (açık hesap). -/
+def kalan (c : Cari) : Kurus := c.borc - c.tahsil
+
+def faturaEkle (c : Cari) (t : Kurus) : Cari :=
+  { c with borc := c.borc + t,
+           tahsil_le_borc := Nat.le_trans c.tahsil_le_borc (Nat.le_add_right _ _) }
+
+/-- Tahsilat: ön koşul, tahsil + tutar ≤ borç (fazla para alınmaz). -/
+def tahsilEt (c : Cari) (t : Kurus) : Except Hata Cari :=
+  if t = 0 then .error .sifirTutar
+  else if h : c.tahsil + t ≤ c.borc then
+    .ok { c with tahsil := c.tahsil + t, tahsil_le_borc := h }
+  else .error (.tahsilatFazla c.musteri c.kalan t)
+
+end Cari
+
 /-- Depo stoku, sınıf başına gram. Nat olduğu için eksi stok yazılamaz. -/
 structure Stok where
   birinci : Gram := 0

@@ -17,6 +17,13 @@ structure Durum where
   odemeler : List OdemeKaydi := []
   sonrakiUretici : Nat := 1
   sonrakiTeslimat : Nat := 1
+  musteriler : List Musteri := []
+  siparisler : List Siparis := []
+  satisFiyatlari : List SatisFiyati := []   -- en yeni ilan başta
+  cariler : List Cari := []
+  tahsilatlar : List TahsilatKaydi := []
+  sonrakiMusteri : Nat := 1
+  sonrakiSiparis : Nat := 1
 
 /-- Sisteme dışarıdan gelebilecek her şey (kapsam diyagramındaki oklar). -/
 inductive Olay where
@@ -30,6 +37,12 @@ inductive Olay where
   | avansVer (u : UreticiId) (gun : Gun) (tutar : Kurus)
   | odemeYap (u : UreticiId) (gun : Gun) (tutar : Kurus)
   | depoCikis (s : Sinif) (g : Gram)
+  | musteriKaydet (ad vergiNo : String) (tur : MusteriTuru)
+  | satisFiyatIlan (gun : Gun) (s : Sinif) (kurusKg : Kurus)
+  | siparisAl (m : MusteriId) (gun : Gun) (s : Sinif) (g : Gram)
+  | sevkEt (sid : SiparisId) (gun : Gun)
+  | siparisIptal (sid : SiparisId) (sebep : String)
+  | tahsilat (m : MusteriId) (gun : Gun) (tutar : Kurus)
   deriving Repr
 
 namespace Durum
@@ -66,6 +79,30 @@ def fiyatBul (d : Durum) (g : Gun) (s : Sinif) : Option Kurus :=
 
 def durumAyarla (d : Durum) (u : UreticiId) (yeni : UreticiDurumu) : Durum :=
   { d with ureticiler := d.ureticiler.map (fun x => if x.id == u then { x with durum := yeni } else x) }
+
+def musteriBul (d : Durum) (m : MusteriId) : Except Hata Musteri :=
+  match d.musteriler.find? (fun x => x.id == m) with
+  | none => .error (.musteriYok m)
+  | some x => .ok x
+
+def siparisBul (d : Durum) (sid : SiparisId) : Except Hata Siparis :=
+  match d.siparisler.find? (fun x => x.id == sid) with
+  | none => .error (.siparisYok sid)
+  | some x => .ok x
+
+def siparisGuncelle (d : Durum) (sp : Siparis) : Durum :=
+  { d with siparisler := d.siparisler.map (fun x => if x.id == sp.id then sp else x) }
+
+def cariBul (d : Durum) (m : MusteriId) : Cari :=
+  match d.cariler.find? (fun x => x.musteri == m) with
+  | some c => c
+  | none => Cari.bos m
+
+def cariYaz (d : Durum) (c : Cari) : Durum :=
+  { d with cariler := c :: d.cariler.filter (fun x => x.musteri != c.musteri) }
+
+def satisFiyatBul (d : Durum) (g : Gun) (s : Sinif) : Option Kurus :=
+  (d.satisFiyatlari.find? (fun f => f.gun == g && f.sinif == s)).map (·.kurusKg)
 
 end Durum
 
@@ -140,6 +177,59 @@ def depoCikis (d : Durum) (s : Sinif) (g : Gram) : Except Hata Durum :=
   | .ok st => .ok { d with stok := st }
   | .error e => .error e
 
+/-! ## Satış: depodan toptancı ve kuruyemişçiye -/
+
+def musteriKaydet (d : Durum) (ad vergiNo : String) (tur : MusteriTuru) : Except Hata Durum :=
+  if d.musteriler.any (fun x => x.vergiNo == vergiNo) then .error (.vergiNoTekrar vergiNo)
+  else
+    let m : Musteri := { id := d.sonrakiMusteri, ad := ad, vergiNo := vergiNo, tur := tur }
+    .ok { d with musteriler := d.musteriler ++ [m], sonrakiMusteri := d.sonrakiMusteri + 1 }
+
+def satisFiyatIlan (d : Durum) (g : Gun) (s : Sinif) (f : Kurus) : Except Hata Durum :=
+  if f = 0 then .error .sifirTutar
+  else .ok { d with satisFiyatlari := { gun := g, sinif := s, kurusKg := f } :: d.satisFiyatlari }
+
+/-- Sipariş: o günün satış fiyatı sipariş anında kilitlenir. Stok sevkte düşer (rezervasyon yok). -/
+def siparisAl (d : Durum) (m : MusteriId) (g : Gun) (s : Sinif) (gr : Gram) : Except Hata Durum := do
+  let _ ← d.musteriBul m
+  if gr = 0 then throw .sifirMiktar
+  match d.satisFiyatBul g s with
+  | none => throw (.satisFiyatiYok g s)
+  | some birim =>
+    let sp : Siparis := { id := d.sonrakiSiparis, musteri := m, gun := g, sinif := s, gram := gr,
+                          birimFiyat := birim, durum := .acik }
+    return { d with siparisler := d.siparisler ++ [sp], sonrakiSiparis := d.sonrakiSiparis + 1 }
+
+/-- Sevk: stoktan düşer, fatura keser, müşterinin borcuna yazar.
+    Ön koşullar: sipariş Açık, sevk günü sipariş gününden önce değil,
+    stok yeterli, açık hesap + fatura ≤ kredi limiti. -/
+def sevkEt (d : Durum) (sid : SiparisId) (g : Gun) : Except Hata Durum := do
+  let sp ← d.siparisBul sid
+  match sp.durum with
+  | .acik =>
+    if g < sp.gun then throw (.siparisGecis sid "sevk günü sipariş gününden önce olamaz")
+    let f := faturaKes d.ayarlar g sp.gram sp.birimFiyat
+    let c := d.cariBul sp.musteri
+    if c.kalan + f.toplam > d.ayarlar.musteriKrediLimiti then
+      throw (.krediLimiti sp.musteri d.ayarlar.musteriKrediLimiti c.kalan f.toplam)
+    let st ← d.stok.cikar sp.sinif sp.gram
+    let d1 := d.siparisGuncelle { sp with durum := .sevkedildi f }
+    let d2 := d1.cariYaz (c.faturaEkle f.toplam)
+    return { d2 with stok := st }
+  | _ => throw (.siparisGecis sid "yalnızca 'Açık' sipariş sevk edilebilir")
+
+def siparisIptal (d : Durum) (sid : SiparisId) (sebep : String) : Except Hata Durum := do
+  let sp ← d.siparisBul sid
+  match sp.durum with
+  | .acik => return d.siparisGuncelle { sp with durum := .iptal sebep }
+  | _ => throw (.siparisGecis sid "yalnızca 'Açık' sipariş iptal edilebilir; faturalı sevk iade kaydıyla düzeltilir")
+
+def tahsilat (d : Durum) (m : MusteriId) (g : Gun) (t : Kurus) : Except Hata Durum := do
+  let _ ← d.musteriBul m
+  let c ← (d.cariBul m).tahsilEt t
+  let d1 := d.cariYaz c
+  return { d1 with tahsilatlar := d.tahsilatlar ++ [{ musteri := m, gun := g, tutar := t }] }
+
 /-- Sistemin tek giriş kapısı. -/
 def adim (d : Durum) : Olay → Except Hata Durum
   | .ureticiKaydet ad k => ureticiKaydet d ad k
@@ -152,6 +242,12 @@ def adim (d : Durum) : Olay → Except Hata Durum
   | .avansVer u g t => avansVer d u g t
   | .odemeYap u g t => odemeYap d u g t
   | .depoCikis s g => depoCikis d s g
+  | .musteriKaydet ad v t => musteriKaydet d ad v t
+  | .satisFiyatIlan g s f => satisFiyatIlan d g s f
+  | .siparisAl m g s gr => siparisAl d m g s gr
+  | .sevkEt sid g => sevkEt d sid g
+  | .siparisIptal sid sb => siparisIptal d sid sb
+  | .tahsilat m g t => tahsilat d m g t
 
 /-- Bir olay listesini baştan sona uygular; ilk hatada durur. -/
 def calistir (d : Durum) (os : List Olay) : Except Hata Durum :=

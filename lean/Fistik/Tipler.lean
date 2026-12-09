@@ -11,6 +11,8 @@ abbrev Gram := Nat    -- 1 kg = 1000 gram
 abbrev Gun := Nat     -- sezonun kaçıncı günü (saat yok: zaman bir girdidir, K-03)
 abbrev UreticiId := Nat
 abbrev TeslimatId := Nat
+abbrev MusteriId := Nat
+abbrev SiparisId := Nat
 
 /-- Kalite sınıfı. Ret ayrı bir karar olarak modellenir, sınıf değildir. -/
 inductive Sinif where
@@ -104,6 +106,66 @@ structure OdemeKaydi where
   tutar : Kurus
   deriving Repr
 
+/-! ## Satış tarafı: depodan toptancıya ve kuruyemişçiye -/
+
+inductive MusteriTuru where
+  | toptanci
+  | kuruyemisci
+  deriving Repr, DecidableEq
+
+def MusteriTuru.ad : MusteriTuru → String
+  | .toptanci => "Toptancı"
+  | .kuruyemisci => "Kuruyemişçi"
+
+structure Musteri where
+  id : MusteriId
+  ad : String
+  vergiNo : String
+  tur : MusteriTuru
+  deriving Repr
+
+/-- Fatura yalnızca sevk edilmiş siparişte vardır; sevk edilmemiş mala fatura yazılamaz. -/
+structure Fatura where
+  sevkGunu : Gun
+  tutar : Kurus     -- KDV hariç mal bedeli
+  kdv : Kurus
+  toplam : Kurus    -- müşterinin borcuna yazılan
+  deriving Repr, DecidableEq
+
+/-- Siparişin durum makinesi: Açık -> Sevk edildi (faturalı) | İptal. -/
+inductive SiparisDurumu where
+  | acik
+  | sevkedildi (f : Fatura)
+  | iptal (sebep : String)
+  deriving Repr, DecidableEq
+
+def SiparisDurumu.ad : SiparisDurumu → String
+  | .acik => "Açık"
+  | .sevkedildi _ => "Sevk edildi"
+  | .iptal _ => "İptal edildi"
+
+structure Siparis where
+  id : SiparisId
+  musteri : MusteriId
+  gun : Gun
+  sinif : Sinif
+  gram : Gram
+  birimFiyat : Kurus   -- kuruş / kg, sipariş anında KİLİTLENİR
+  durum : SiparisDurumu
+  deriving Repr
+
+structure SatisFiyati where
+  gun : Gun
+  sinif : Sinif
+  kurusKg : Kurus
+  deriving Repr
+
+structure TahsilatKaydi where
+  musteri : MusteriId
+  gun : Gun
+  tutar : Kurus
+  deriving Repr
+
 /-- Değişiklik talebine (Hafta 11) hazır olmak için bütün oranlar tek yerde. (K-08)
     Oranlar ÖRNEKTİR; gerçek değerler müşteriye sorulmalıdır (Belirsizlik B-14). -/
 structure Ayarlar where
@@ -111,6 +173,8 @@ structure Ayarlar where
   borsaBinde : Nat := 2           -- binde 2
   bagkurBinde : Nat := 10         -- %1
   acikAvansLimiti : Kurus := 5000000  -- 50.000 TL
+  kdvBinde : Nat := 10            -- %1 (örnek)
+  musteriKrediLimiti : Kurus := 20000000  -- 200.000 TL açık hesap
   deriving Repr
 
 inductive Hata where
@@ -127,6 +191,13 @@ inductive Hata where
   | avansLimitiAsildi (u : UreticiId) (limit : Kurus)
   | bakiyeYetersiz (u : UreticiId) (odenebilir istenen : Kurus)
   | stokYetersiz (s : Sinif) (mevcut istenen : Gram)
+  | vergiNoTekrar (vergiNo : String)
+  | musteriYok (m : MusteriId)
+  | siparisYok (s : SiparisId)
+  | siparisGecis (s : SiparisId) (mesaj : String)
+  | satisFiyatiYok (gun : Gun) (s : Sinif)
+  | krediLimiti (m : MusteriId) (limit acik istenen : Kurus)
+  | tahsilatFazla (m : MusteriId) (kalan istenen : Kurus)
   deriving Repr, DecidableEq
 
 end Fistik

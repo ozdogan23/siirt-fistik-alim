@@ -83,4 +83,38 @@ theorem net_le_brut (a : Ayarlar) (t : Tartim) (s : Sinif) (yb : Nat) (b : Kurus
   simp only [fiyatlamaYap]
   exact Nat.le_trans (Nat.sub_le _ _) (Nat.le_trans (Nat.sub_le _ _) (Nat.sub_le _ _))
 
+/-! ## D6. Satış: hiçbir müşteriden faturalanandan fazla tahsilat yapılmış olamaz.
+    D1'deki gibi kural `Cari` tipinin içinde kanıt alanıdır. -/
+theorem tahsil_borcu_asmaz (d : Durum) : ∀ c ∈ d.cariler, c.tahsil ≤ c.borc :=
+  fun c _ => c.tahsil_le_borc
+
+/-! ## D7. Tahsilat borcu değiştirmez, tahsili tam istenen tutar kadar artırır. -/
+theorem Cari.tahsilEt_sonrasi {c c' : Cari} {t : Kurus} (e : c.tahsilEt t = .ok c') :
+    c'.tahsil = c.tahsil + t ∧ c'.borc = c.borc := by
+  unfold Cari.tahsilEt at e
+  by_cases h0 : t = 0
+  · simp [h0] at e
+  · by_cases c1 : c.tahsil + t ≤ c.borc
+    · rw [if_neg h0, dif_pos c1] at e
+      cases e
+      exact ⟨rfl, rfl⟩
+    · rw [if_neg h0, dif_neg c1] at e
+      cases e
+
+/-! ## D8. Yeni satış fiyatı ilanı açık ya da sevk edilmiş siparişlere, cariye ve stoka dokunmaz. -/
+theorem satisFiyatIlan_kilitli {d d' : Durum} {g : Gun} {s : Sinif} {f : Kurus}
+    (e : satisFiyatIlan d g s f = .ok d') :
+    d'.siparisler = d.siparisler ∧ d'.cariler = d.cariler ∧ d'.stok = d.stok := by
+  unfold satisFiyatIlan at e
+  split at e
+  · cases e
+  · cases e
+    exact ⟨rfl, rfl, rfl⟩
+
+/-! ## D9. Faturanın toplamı mal bedelinden az olamaz (KDV eksi olamaz). -/
+theorem fatura_toplam_ge_tutar (a : Ayarlar) (gun : Gun) (g : Gram) (b : Kurus) :
+    (faturaKes a gun g b).tutar ≤ (faturaKes a gun g b).toplam := by
+  simp only [faturaKes]
+  exact Nat.le_add_right _ _
+
 end Fistik

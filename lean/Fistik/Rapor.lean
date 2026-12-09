@@ -29,6 +29,13 @@ def Hata.mesaj : Hata → String
   | .avansLimitiAsildi u l => s!"Üretici {u}: açık avans limiti ({tl l}) aşılıyor."
   | .bakiyeYetersiz u o i => s!"Üretici {u}: ödenebilir {tl o}, istenen {tl i}."
   | .stokYetersiz s m i => s!"{s.ad} stokta {kg m} var, istenen {kg i}."
+  | .vergiNoTekrar v => s!"Bu vergi numarasıyla kayıtlı bir müşteri zaten var ({v})."
+  | .musteriYok m => s!"Müşteri bulunamadı (no {m})."
+  | .siparisYok sp => s!"Sipariş bulunamadı (no {sp})."
+  | .siparisGecis sp m => s!"Sipariş {sp}: {m}."
+  | .satisFiyatiYok g s => s!"{g}. gün için {s.ad} satış fiyatı ilan edilmemiş."
+  | .krediLimiti m l a i => s!"Müşteri {m}: açık hesap {tl a}, yeni fatura {tl i}; kredi limiti {tl l} aşılıyor."
+  | .tahsilatFazla m k i => s!"Müşteri {m}: kalan borç {tl k}, istenen tahsilat {tl i}."
 
 structure GunlukOzet where
   gun : Gun

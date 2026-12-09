@@ -42,6 +42,16 @@ def kabulTemiz : Olay := .kalite 1 (.kabul .birinci 0)
 /-- 100 kg x 300 TL = 30.000 TL brüt; kesinti %2 + binde 2 + %1 = 960 TL; net 29.040 TL -/
 def hakedisli : List Olay := [ahmet, fiyat300, tartim100, kabulTemiz]
 
+-- Satış tarafı hazırlıkları (stokta 100 kg 1. sınıf var)
+def toptanci : Olay := .musteriKaydet "Antep Kuruyemiş Toptan" "1234567890" .toptanci
+def satis400 : Olay := .satisFiyatIlan 1 .birinci 40000      -- 1. gün, 1. sınıf satış 400 TL/kg
+def satisli : List Olay := hakedisli ++ [toptanci, satis400]
+/-- 60 kg x 400 TL = 24.000 TL; KDV %1 = 240 TL; fatura 24.240 TL -/
+def siparisli : List Olay := satisli ++ ([.siparisAl 1 1 .birinci 60000] : List Olay)
+
+def siparisDurumu (d : Durum) (sid : SiparisId) : Option SiparisDurumu :=
+  (d.siparisler.find? (fun x => x.id == sid)).map (·.durum)
+
 def testler : List KabulTesti := [
   -- 1. ÜRETİCİ KAYDI
   { kod := "T01", konu := "Üretici kaydı",
@@ -219,7 +229,79 @@ def testler : List KabulTesti := [
     oldugunda := "teslimat iptal edilmek istenir",
     ozaman := "iptal reddedilir; fiyatlanmış kayıt ancak düzeltme kaydıyla değişir (B-09 AÇIK)",
     hazirlik := hakedisli, olay := .teslimatIptal 1 "hata",
-    kontrol := hataBekle (· matches .gecersizGecis 1 _) }
+    kontrol := hataBekle (· matches .gecersizGecis 1 _) },
+  -- 9. SATIŞ (toptancı ve kuruyemişçi)
+  { kod := "T25", konu := "Satış",
+    verilen := "hiç müşteri yok",
+    oldugunda := "Antep Kuruyemiş Toptan, vergi no 1234567890, toptancı olarak kaydedilir",
+    ozaman := "kayıt kabul edilir, müşteri no 1, borcu 0",
+    hazirlik := [], olay := toptanci,
+    kontrol := basariBekle fun d =>
+      match d.musteriler with
+      | [m] => m.id == 1 && m.tur == MusteriTuru.toptanci && (d.cariBul 1).borc == 0
+      | _ => false },
+  { kod := "T26", konu := "Satış",
+    verilen := "1234567890 vergi numaralı müşteri kayıtlı",
+    oldugunda := "aynı vergi numarasıyla kuruyemişçi kaydı denenir",
+    ozaman := "kayıt reddedilir",
+    hazirlik := [toptanci], olay := .musteriKaydet "Başka Ad" "1234567890" .kuruyemisci,
+    kontrol := hataBekle (· matches .vergiNoTekrar "1234567890") },
+  { kod := "T27", konu := "Satış",
+    verilen := "1. gün için 1. sınıf satış fiyatı ilan edilmemiş",
+    oldugunda := "müşteri 60 kg 1. sınıf sipariş verir",
+    ozaman := "sipariş reddedilir: fiyatsız satış yazılamaz",
+    hazirlik := hakedisli ++ [toptanci], olay := .siparisAl 1 1 .birinci 60000,
+    kontrol := hataBekle (· matches .satisFiyatiYok 1 .birinci) },
+  { kod := "T28", konu := "Satış",
+    verilen := "400 TL/kg fiyatla alınmış açık sipariş",
+    oldugunda := "aynı gün satış fiyatı 450 TL/kg olarak yeniden ilan edilir",
+    ozaman := "siparişin fiyatı 400 TL/kg kalır (sipariş anında kilitli)",
+    hazirlik := siparisli, olay := .satisFiyatIlan 1 .birinci 45000,
+    kontrol := basariBekle fun d =>
+      match d.siparisler.find? (fun x => x.id == 1) with
+      | some sp => sp.birimFiyat == 40000
+      | none => false },
+  { kod := "T29", konu := "Satış",
+    verilen := "stokta 100 kg 1. sınıf, 60 kg x 400 TL açık sipariş",
+    oldugunda := "sipariş 2. gün sevk edilir",
+    ozaman := "stok 40 kg olur; fatura 24.000 TL + 240 TL KDV = 24.240 TL müşterinin borcuna yazılır",
+    hazirlik := siparisli, olay := .sevkEt 1 2,
+    kontrol := basariBekle fun d =>
+      d.stok.birinci == 40000 && (d.cariBul 1).borc == 2424000 &&
+      (match siparisDurumu d 1 with
+       | some (.sevkedildi f) => f.tutar == 2400000 && f.kdv == 24000 && f.toplam == 2424000
+       | _ => false) },
+  { kod := "T30", konu := "Satış",
+    verilen := "stokta 100 kg 1. sınıf",
+    oldugunda := "100,001 kg'lık sipariş sevk edilmek istenir",
+    ozaman := "sevk reddedilir; stok eksiye düşmez, fatura kesilmez",
+    hazirlik := satisli ++ ([.siparisAl 1 1 .birinci 100001] : List Olay), olay := .sevkEt 1 1,
+    kontrol := hataBekle (· matches .stokYetersiz .birinci 100000 100001) },
+  { kod := "T31", konu := "Satış",
+    verilen := "müşterinin kredi limiti 200.000 TL, borcu yok",
+    oldugunda := "70 kg x 3.000 TL = 212.100 TL'lik (KDV dahil) sipariş sevk edilmek istenir",
+    ozaman := "sevk reddedilir: açık hesap kredi limitini aşar",
+    hazirlik := hakedisli ++ ([toptanci, .satisFiyatIlan 1 .birinci 300000, .siparisAl 1 1 .birinci 70000] : List Olay),
+    olay := .sevkEt 1 1,
+    kontrol := hataBekle (· matches .krediLimiti 1 20000000 0 21210000) },
+  { kod := "T32", konu := "Satış",
+    verilen := "müşterinin 24.240 TL borcu var",
+    oldugunda := "tam 24.240 TL tahsil edilir (sınır)",
+    ozaman := "tahsilat kabul edilir; kalan borç 0",
+    hazirlik := siparisli ++ ([.sevkEt 1 2] : List Olay), olay := .tahsilat 1 3 2424000,
+    kontrol := basariBekle fun d => (d.cariBul 1).kalan == 0 },
+  { kod := "T33", konu := "Satış",
+    verilen := "müşterinin 24.240 TL borcu var",
+    oldugunda := "24.240,01 TL tahsil edilmek istenir",
+    ozaman := "tahsilat reddedilir: borçtan fazla para alınmaz",
+    hazirlik := siparisli ++ ([.sevkEt 1 2] : List Olay), olay := .tahsilat 1 3 2424001,
+    kontrol := hataBekle (· matches .tahsilatFazla 1 2424000 2424001) },
+  { kod := "T34", konu := "Satış",
+    verilen := "sipariş sevk edilmiş ve faturası kesilmiş",
+    oldugunda := "sipariş iptal edilmek istenir",
+    ozaman := "iptal reddedilir; faturalı sevk ancak iade kaydıyla düzeltilir",
+    hazirlik := siparisli ++ ([.sevkEt 1 2] : List Olay), olay := .siparisIptal 1 "vazgeçti",
+    kontrol := hataBekle (· matches .siparisGecis 1 _) }
 ]
 
 structure TestSonucu where
