@@ -105,7 +105,10 @@ async function kullanicilariCiz() {
   let c;
   try { c = await api("/api/kullanicilar"); } catch (e) { return; }
   const sec = $("#rol-sec");
-  if (!sec.options.length) sec.innerHTML = c.roller.map(r => '<option value="' + r.kod + '">' + kac(r.ad) + "</option>").join("");
+  if (!sec.options.length) {
+    sec.innerHTML = c.roller.map(r => '<option value="' + r.kod + '">' + kac(r.ad) + "</option>").join("");
+    sec.value = "kantar";   // en az yetkiyle başla; yönetici bilerek seçilir
+  }
   $("#t-kullanicilar").innerHTML = tablo(["Ad", "Kullanıcı adı", "Rol", "Durum", "Geçici şifre ver"],
     c.kullanicilar.map(u => ['<span class="avatar">' + kac(basHarf(u.ad)) + "</span>" + kac(u.ad), kac(u.kullanici), kac(u.rolAd),
       (u.kilitli ? '<span class="rozet r-kotu">Kilitli</span> ' : "") +
