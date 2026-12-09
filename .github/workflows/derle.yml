@@ -31,6 +31,9 @@ jobs:
           lake exe fistik site ../web/uygulama ../site
           lake exe fistik json < ../ornek/olaylar.txt > ../site/ornek-durum.json
           cat ../site/ornek-durum.json
+          echo
+          lake exe fistik vitrin < ../ornek/olaylar.txt
+          lake exe fistik roller
       - name: Sunucu güvenlik testleri (giriş, parola, roller)
         run: python3 web/test_sunucu.py
       - uses: actions/upload-artifact@v4

@@ -43,6 +43,21 @@ python3 web/sunucu.py     # http://localhost:8080
 
 Sol menüdeki "Örnek verileri yükle" düğmesi örnek sezonu yükler.
 
+## Personel girişi
+
+Ana sayfa herkese açıktır; panel kullanıcı adı ve parola ister. İlk çalıştırmada
+`veri/kullanicilar.json` aşağıdaki demo kullanıcılarla oluşturulur (parolalar PBKDF2 özeti olarak saklanır):
+
+| Kullanıcı | Parola | Rol | Yapabildikleri |
+| --- | --- | --- | --- |
+| `yonetici` | `Fistik.Yonetici26` | Yönetici | Her şey, alış fiyatı, askıya alma, depo fire çıkışı |
+| `kantar` | `Fistik.Kantar26` | Kantar operatörü | Üretici kaydı, tartım |
+| `kalite` | `Fistik.Kalite26` | Kalite kontrol | Kabul, ret, iptal |
+| `muhasebe` | `Fistik.Muhasebe26` | Muhasebe | Avans, ödeme, tahsilat |
+| `satis` | `Fistik.Satis26` | Satış sorumlusu | Müşteri, satış fiyatı, sipariş, sevk |
+
+Yetki tablosu `lean/Fistik/Yetki.lean` dosyasındadır; sunucu her işlemden önce `fistik yetki <rol>` ile Lean'e sorar.
+
 ## Belirlenimcilik nasıl gösterilir?
 
 ```

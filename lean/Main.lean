@@ -56,7 +56,7 @@ def baslikAyir (metin : String) : String × String :=
 def siteUret (uygulama cikti : System.FilePath) : IO Unit := do
   IO.FS.createDirAll cikti
   for f in ["index.html", "anasayfa.css", "anasayfa.js", "panel.html", "stil.css", "uygulama.js",
-            "giris.html", "giris.js"] do
+            "giris.html", "giris.js", "fistik.svg"] do
     IO.FS.writeFile (cikti / f) (← IO.FS.readFile (uygulama / f))
   IO.println s!"Uygulama dosyaları hazır: {cikti}"
 
