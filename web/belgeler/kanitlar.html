@@ -33,6 +33,24 @@ Fiyat yalnızca kalite kararı anında okunur.</p></div>
 <pre>theorem net_le_brut : (fiyatlamaYap a t s yb b).netTutar ≤ (fiyatlamaYap a t s yb b).brutTutar</pre>
 <p><b>Türkçesi:</b> Kesinti oranları ne olursa olsun (değişiklik talebi gelse de) üreticinin net alacağı brütü geçemez.</p></div>
 
+<div class="kart"><h2>D6. Tahsilat faturalanandan fazla olamaz</h2>
+<pre>theorem tahsil_borcu_asmaz (d : Durum) : ∀ c ∈ d.cariler, c.tahsil ≤ c.borc</pre>
+<p><b>Türkçesi:</b> Müşteri cari hesabı, bu kuralın kanıtını içinde taşır. Bu yüzden müşteriden borcundan fazla para alınmış bir hesap yazılamaz.</p></div>
+
+<div class="kart"><h2>D7. Tahsilat yalnızca tahsili değiştirir</h2>
+<pre>theorem Cari.tahsilEt_sonrasi (e : c.tahsilEt t = .ok c') :
+    c'.tahsil = c.tahsil + t ∧ c'.borc = c.borc</pre>
+<p><b>Türkçesi:</b> Kabul edilen bir tahsilat, alınan parayı tam olarak tahsile ekler. Faturalanan borç değişmez.</p></div>
+
+<div class="kart"><h2>D8. Satış fiyatı kilidi</h2>
+<pre>theorem satisFiyatIlan_kilitli (e : satisFiyatIlan d g s f = .ok d') :
+    d'.siparisler = d.siparisler ∧ d'.cariler = d.cariler ∧ d'.stok = d.stok</pre>
+<p><b>Türkçesi:</b> Yeni satış fiyatı ilanı alınmış siparişlere, müşteri hesaplarına ve stoka dokunmaz. Fiyat, sipariş anında kilitlenir.</p></div>
+
+<div class="kart"><h2>D9. Fatura toplamı mal bedelinden az olamaz</h2>
+<pre>theorem fatura_toplam_ge_tutar : (faturaKes a gun g b).tutar ≤ (faturaKes a gun g b).toplam</pre>
+<p><b>Türkçesi:</b> KDV oranı değişse de fatura toplamı mal bedelinin altına düşmez.</p></div>
+
 <h2>Belirlenimcilik</h2>
 <p>Çekirdekteki fonksiyonların hiçbiri <code>IO</code> kullanmaz: saat okumaz, dosya açmaz, rastgele sayı üretmez.
 Lean'de saf bir fonksiyon aynı girdiye her zaman aynı çıktıyı verir. Bunu site üzerinden de görebilirsiniz: site iki kez üretilip

@@ -48,3 +48,12 @@
 <tr><td><b>Aktif</b></td><td>Kabul (T04)</td><td>Kabul [limit içinde] (T15)</td><td>Kabul [ödenebilir içinde] (T17)</td><td>Askıda</td><td>Aktif (değişmez)</td></tr>
 <tr><td><b>Askıda</b></td><td>— reddedilir (T03)</td><td>— reddedilir</td><td>Kabul: eski borç ödenir (T19, B-03)</td><td>Askıda (değişmez)</td><td>Aktif</td></tr>
 </tbody></table>
+
+<h2>Sipariş (satış)</h2>
+<table>
+<thead><tr><th>Durum \ Olay</th><th>Sevk et</th><th>İptal</th><th>Yeni satış fiyatı</th></tr></thead>
+<tbody>
+<tr><td><b>Açık</b></td><td>Sevk edildi + fatura [stok yeterli (T30), kredi limiti içinde (T31)] (T29)</td><td>İptal edildi</td><td>Değişmez, fiyat kilitli (T28, Kanıt D8)</td></tr>
+<tr><td><b>Sevk edildi</b></td><td>— reddedilir</td><td>— reddedilir; iade kaydı gerekir (T34)</td><td>Etkisiz</td></tr>
+<tr><td><b>İptal edildi</b></td><td>— reddedilir</td><td>— reddedilir</td><td>Etkisiz</td></tr>
+</tbody></table>

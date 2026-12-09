@@ -10,14 +10,14 @@ body { font-family:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-s
 svg { display:block; }
 
 .duzen { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
-.yan { background:linear-gradient(180deg, var(--yan), var(--yan2)); color:#dfe9d3; padding:20px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; }
+.yan { background:linear-gradient(180deg, var(--yan), var(--yan2)); color:#dfe9d3; padding:20px 14px; position:sticky; top:0; height:100vh; overflow-y:auto; display:flex; flex-direction:column; }
 .marka { text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px; padding:4px 8px 22px; }
 .marka svg { width:40px; height:40px; }
 .marka b { display:block; color:#fff; font-size:1.08rem; letter-spacing:.2px; }
 .marka span { font-size:.76rem; color:#a9c08f; }
 .yan-menu { display:flex; flex-direction:column; gap:3px; }
 .sekme { display:flex; align-items:center; gap:11px; width:100%; text-align:left; font:inherit; font-weight:600; color:#cfdcc0;
-  background:none; border:none; padding:10px 12px; border-radius:10px; cursor:pointer; transition:background .15s, color .15s; }
+  background:none; border:none; padding:8px 12px; border-radius:10px; cursor:pointer; transition:background .15s, color .15s; }
 .sekme svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .sekme:hover { background:rgba(255,255,255,.07); color:#fff; }
 .sekme.aktif { background:#fff; color:var(--ic-koyu); box-shadow:0 4px 14px rgba(0,0,0,.18); }
@@ -176,3 +176,9 @@ code { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fon
   .izgara-3 .genis { grid-column:auto; }
   .ust, main { padding-left:16px; padding-right:16px; }
 }
+
+.menu-baslik { font-size:.68rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#86a06c; padding:14px 12px 4px; }
+#p-satis .form + .form { margin-top:16px; }
+.yesil { color:#3c7a1a; font-weight:700; }
+#p-satis .iki-kolon { grid-template-columns:minmax(280px,340px) 1fr; }
+#t-siparis td, #t-fatura td { white-space:nowrap; }

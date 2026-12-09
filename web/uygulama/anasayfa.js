@@ -69,6 +69,18 @@ async function yukle() {
   yaz("yuzen-fiyat", birinci ? tl(birinci.kurusKg) : "—");
   fiyatlariCiz(d.fiyatlar);
 
+  // Toptan satış
+  const sf = d.satisFiyatlari || [];
+  const sGun = sf.length ? Math.max(...sf.map(f => f.gun)) : 0;
+  yaz("toptan-gun", sGun ? sGun + ". gün" : "");
+  document.getElementById("toptan-fiyatlar").innerHTML = sf.length ? [1, 2, 3].map(s => {
+    const f = sf.find(x => x.gun === sGun && x.sinif === s);
+    return '<div class="toptan-satir s' + s + '"><span class="sinif-rozet">' + s + '</span><span>' + s + '. sınıf<br><small>' +
+      SINIF_ACIKLAMA[s] + '</small></span><b>' + (f ? tl(f.kurusKg) : "—") + '</b></div>';
+  }).join("") : '<div class="toptan-satir"><span>Satış fiyatı henüz ilan edilmedi.</span></div>';
+  yaz("toptan-stok", kgKisa(d.stok["1"] + d.stok["2"] + d.stok["3"]));
+  yaz("toptan-musteri", String((d.musteriler || []).length));
+
   const a = d.ayarlar;
   yaz("k-stopaj", oran(a.stopajBinde));
   yaz("k-borsa", oran(a.borsaBinde));

@@ -133,6 +133,25 @@ h1, h2, h3 { margin:0; letter-spacing:-.02em; line-height:1.15; }
 .alt { background:var(--koyu); color:#9fb38b; font-size:.88rem; }
 .alt-ic { display:flex; justify-content:space-between; padding-top:22px; padding-bottom:22px; }
 
+/* Toptan satış */
+#toptan { background:#fff; border-top:1px solid var(--cizgi); border-bottom:1px solid var(--cizgi); }
+.mini-adimlar { list-style:none; padding:0; margin:26px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:12px; counter-reset:m; }
+.mini-adimlar li { counter-increment:m; background:var(--zemin); border:1px solid var(--cizgi); border-radius:14px; padding:14px 16px 14px 48px; position:relative; }
+.mini-adimlar li::before { content:counter(m); position:absolute; left:14px; top:14px; width:24px; height:24px; border-radius:8px; background:var(--ic); color:#fff; font-weight:800; font-size:.8rem; display:grid; place-items:center; }
+.mini-adimlar b { display:block; color:var(--koyu); }
+.mini-adimlar span { font-size:.88rem; color:var(--soluk); }
+.toptan-kart { background:linear-gradient(160deg, var(--koyu), #3a6020); color:#fff; border-radius:24px; padding:28px; box-shadow:0 24px 50px rgba(31,51,20,.25); }
+.toptan-ust { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+.toptan-ust span { font-weight:800; font-size:1.1rem; }
+.toptan-ust small { color:#b8cca4; font-weight:600; }
+.toptan-satir { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.12); }
+.toptan-satir b { margin-left:auto; font-size:1.35rem; letter-spacing:-.02em; }
+.toptan-satir small { color:#b8cca4; font-size:.8rem; }
+.toptan-alt { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+.toptan-alt div { background:rgba(255,255,255,.08); border-radius:14px; padding:14px 16px; }
+.toptan-alt b { display:block; font-size:1.3rem; }
+.toptan-alt span { font-size:.82rem; color:#c7d6b8; }
+
 @media (max-width: 900px) {
   .menu { display:none; }
   .kahraman-ic, .iki-kolon { grid-template-columns:1fr; }

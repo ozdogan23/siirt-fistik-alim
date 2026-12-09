@@ -16,12 +16,18 @@
     </a>
     <nav class="yan-menu" role="tablist">
       <button class="sekme aktif" data-sekme="panel"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Panel</button>
+      <div class="menu-baslik">Alım</div>
       <button class="sekme" data-sekme="uretici"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6.2 4.5 1.8 4.5 4.5"/></svg>Üreticiler</button>
       <button class="sekme" data-sekme="kantar"><svg viewBox="0 0 24 24"><path d="M12 3v17M5 20h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/></svg>Kantar</button>
       <button class="sekme" data-sekme="kalite"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5l2 2 3.5-4"/></svg>Kalite<span class="sayac" id="kalite-sayac"></span></button>
       <button class="sekme" data-sekme="fiyat"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/><circle cx="16" cy="8" r="1.5"/></svg>Günlük fiyat</button>
       <button class="sekme" data-sekme="kasa"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>Avans ve ödeme</button>
       <button class="sekme" data-sekme="depo"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/></svg>Depo</button>
+      <div class="menu-baslik">Satış</div>
+      <button class="sekme" data-sekme="musteri"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-7h10v7M7 11h10"/></svg>Müşteriler</button>
+      <button class="sekme" data-sekme="satis"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg>Sipariş ve sevk<span class="sayac" id="siparis-sayac"></span></button>
+      <button class="sekme" data-sekme="tahsilat"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/></svg>Fatura ve tahsilat</button>
+      <div class="menu-baslik">Genel</div>
       <button class="sekme" data-sekme="rapor"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Raporlar</button>
       <button class="sekme" data-sekme="gunluk"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>İşlem günlüğü</button>
     </nav>
@@ -59,6 +65,7 @@
             <button class="hizli-dugme" data-git="kalite"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg>Kalite kontrol</button>
             <button class="hizli-dugme" data-git="fiyat"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/></svg>Fiyat ilanı</button>
             <button class="hizli-dugme" data-git="kasa"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/></svg>Ödeme yap</button>
+            <button class="hizli-dugme" data-git="satis"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/></svg>Yeni sipariş</button>
           </div>
         </div>
         <div class="kpiler" id="kpi"></div>
@@ -78,6 +85,10 @@
           <div class="kart">
             <div class="kart-ust"><h3>En çok hakediş</h3><button class="link-dugme" data-git="kasa">Kasa</button></div>
             <div id="panel-uretici"></div>
+          </div>
+          <div class="kart">
+            <div class="kart-ust"><h3>Müşteri alacakları</h3><button class="link-dugme" data-git="tahsilat">Tahsilat</button></div>
+            <div id="panel-musteri"></div>
           </div>
           <div class="kart">
             <div class="kart-ust"><h3>Son işlemler</h3><button class="link-dugme" data-git="gunluk">Tümü</button></div>
@@ -169,6 +180,69 @@
           </form>
           <div class="kart"><h3>Depo stoku</h3><div id="depo-gorsel" class="depo-buyuk"></div></div>
         </div>
+      </section>
+
+      <!-- MÜŞTERİLER -->
+      <section class="panel" id="p-musteri">
+        <div class="iki-kolon">
+          <form class="kart form" data-islem="musteri">
+            <h3>Yeni müşteri</h3>
+            <label>Firma adı <input name="ad" required placeholder="Botan Kuruyemiş Toptan"></label>
+            <label>Vergi no <input name="vergi" required pattern="[0-9]{10,11}" placeholder="10 haneli"></label>
+            <label>Tür <select name="tur"><option value="toptanci">Toptancı</option><option value="kuruyemisci">Kuruyemişçi</option></select></label>
+            <button class="dugme">Kaydet</button>
+          </form>
+          <div class="kart"><h3>Kayıtlı müşteriler</h3><div id="t-musteri"></div></div>
+        </div>
+      </section>
+
+      <!-- SİPARİŞ VE SEVK -->
+      <section class="panel" id="p-satis">
+        <div class="iki-kolon">
+          <div>
+            <form class="kart form" data-islem="siparis">
+              <h3>Yeni sipariş</h3>
+              <label>Müşteri <select name="musteri" class="musteri-sec" required></select></label>
+              <div class="yan-yana">
+                <label>Sınıf <select name="sinif" id="siparis-sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
+                <label>Miktar (kg) <input name="kg" required inputmode="decimal" placeholder="100,0"></label>
+              </div>
+              <div class="net-goster" id="siparis-bilgi">—</div>
+              <button class="dugme">Siparişi al</button>
+            </form>
+            <form class="kart form" data-islem="satis-fiyat">
+              <h3>Satış fiyatı ilanı</h3>
+              <p class="ipucu" id="satis-fiyat-bilgi"></p>
+              <div class="yan-yana">
+                <label>Sınıf <select name="sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
+                <label>Fiyat (TL / kg) <input name="fiyat" required inputmode="decimal" placeholder="400,00"></label>
+              </div>
+              <button class="dugme ikincil">İlan et</button>
+            </form>
+          </div>
+          <div>
+            <div id="satis-fiyat-kartlari" class="fiyat-kartlari"></div>
+            <div class="kart"><h3>Siparişler</h3>
+              <p class="ipucu">Fiyat sipariş anında kilitlenir. Sevk edildiğinde stoktan düşer ve fatura kesilir.</p>
+              <div id="t-siparis"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FATURA VE TAHSİLAT -->
+      <section class="panel" id="p-tahsilat">
+        <div class="iki-kolon">
+          <form class="kart form" data-islem="tahsilat">
+            <h3>Tahsilat</h3>
+            <label>Müşteri <select name="musteri" class="musteri-sec" required></select></label>
+            <div id="tahsilat-bilgi" class="kasa-bilgi"></div>
+            <label>Tutar (TL) <input name="tutar" required inputmode="decimal" placeholder="10.000,00"></label>
+            <button class="dugme">Tahsil et</button>
+          </form>
+          <div class="kart"><h3>Müşteri cari hesapları</h3><div id="t-cari"></div></div>
+        </div>
+        <div class="kart"><h3>Faturalar</h3><div id="t-fatura"></div></div>
+        <div class="kart"><h3>Tahsilatlar</h3><div id="t-tahsilat"></div></div>
       </section>
 
       <!-- RAPORLAR -->
