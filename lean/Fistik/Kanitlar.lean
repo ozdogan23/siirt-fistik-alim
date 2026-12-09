@@ -13,6 +13,9 @@ namespace Fistik
 theorem odenen_hakedisi_asmaz (d : Durum) : ∀ h ∈ d.hesaplar, h.odenen ≤ h.hakedis :=
   fun h _ => h.odenen_le_hakedis
 
+-- Kurus ve Gram, Nat'ın takma adıdır; omega'ya düz Nat olarak veriyoruz.
+theorem ode_yardim2 {o a t k : Nat} (c : o + a + t ≤ k) : o + t + a ≤ k := by omega
+
 /-! ## D2. Ödeme sonrası: ödenen + avans ≤ hakediş (ödeme avansı da hesaba katar). -/
 theorem Hesap.ode_sonrasi {h h' : Hesap} {t : Kurus} (e : h.ode t = .ok h') :
     h'.odenen + h'.avans ≤ h'.hakedis := by
@@ -22,8 +25,7 @@ theorem Hesap.ode_sonrasi {h h' : Hesap} {t : Kurus} (e : h.ode t = .ok h') :
   · by_cases c : h.odenen + h.avans + t ≤ h.hakedis
     · rw [if_neg h0, dif_pos c] at e
       cases e
-      show h.odenen + t + h.avans ≤ h.hakedis
-      omega
+      exact ode_yardim2 c
     · rw [if_neg h0, dif_neg c] at e
       cases e
 
@@ -45,7 +47,7 @@ theorem Stok.cikar_korunum {s s' : Stok} {k : Sinif} {g : Gram}
     · rw [if_neg h0, if_pos c] at e
       cases e
       rw [Stok.miktar_ayarla]
-      omega
+      exact Nat.sub_add_cancel c
     · rw [if_neg h0, if_neg c] at e
       cases e
 

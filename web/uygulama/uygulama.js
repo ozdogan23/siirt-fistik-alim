@@ -1,4 +1,4 @@
-// Alım masası: ekran yalnızca gösterir ve olay gönderir.
+// Fıstık Alım Sistemi: ekran yalnızca gösterir ve olay gönderir.
 // Hiçbir iş kuralı burada değildir: her hesap Lean çekirdeğinden (fistik json) gelir.
 "use strict";
 
@@ -77,6 +77,46 @@ function rozet(durum) {
   return '<span class="rozet ' + r + '">' + kac(durum) + "</span>";
 }
 
+function basHarf(ad) { return ad.split(" ").filter(Boolean).slice(0, 2).map(x => x[0]).join("").toLocaleUpperCase("tr"); }
+
+function panelCiz(g) {
+  const d = DURUM;
+  const bugun = d.gunler.find(o => o.gun === g);
+  $("#karsilama-baslik").textContent = g + ". gün";
+  $("#karsilama-metin").textContent = bugun
+    ? "Bugün " + bugun.teslimatSayisi + " teslimat tartıldı, " + kg(bugun.kabulGram) + " fıstık kabul edildi. Üreticilere net " + tl(bugun.netTutar) + " hakediş yazıldı."
+    : "Bugün henüz tartım yapılmadı. Fiyatları ilan edip kantardan ilk teslimatı alabilirsiniz.";
+  const gunler = d.gunler.slice().sort((a, b) => a.gun - b.gun).slice(-7);
+  $("#panel-grafik").innerHTML = sutunGrafik(gunler, g);
+  $("#panel-fiyat").innerHTML = [1, 2, 3].map(s => {
+    const f = gecerliFiyat(g, s);
+    return '<div class="fl"><span>' + SINIF[s] + "</span><b>" + (f ? tl(f) + " / kg" : '<span class="kirmizi">ilan edilmedi</span>') + "</b></div>";
+  }).join("");
+  $("#panel-depo").innerHTML = depoCubuklari();
+  const ilk = d.ureticiler.slice().sort((a, b) => b.hakedis - a.hakedis).slice(0, 5);
+  const enCok = Math.max(1, ...ilk.map(u => u.hakedis));
+  $("#panel-uretici").innerHTML = ilk.length ? '<div class="cubuk-liste">' + ilk.map(u =>
+    '<div class="cl"><span>' + kac(u.ad) + "</span><b>" + tl(u.hakedis) + '</b><i style="width:' + (u.hakedis * 100 / enCok).toFixed(1) + '%"></i></div>').join("") + "</div>"
+    : '<p class="bos">Henüz hakediş yok.</p>';
+  const son = SONUCLAR.slice(-6).reverse();
+  $("#panel-son").innerHTML = son.length ? son.map(r => '<div class="ak"><span class="nokta"></span><span>' + kac(r.mesaj) + "</span></div>").join("")
+    : '<p class="bos">Henüz işlem yok.</p>';
+}
+
+function sutunGrafik(gunler, secili) {
+  if (!gunler.length) return '<p class="bos">Henüz alım yok.</p>';
+  const enBuyuk = Math.max(1, ...gunler.map(o => o.netTutar));
+  return '<div class="sutunlar">' + gunler.map(o =>
+    '<div class="sutun' + (o.gun === secili ? " bugun" : "") + '"><div class="sutun-deger">' + tl(o.netTutar) + '</div><div class="sutun-cubuk" style="height:' +
+    Math.max(3, o.netTutar * 150 / enBuyuk).toFixed(0) + 'px"></div><div class="sutun-ad">' + o.gun + ". gün</div></div>").join("") + "</div>";
+}
+
+function depoCubuklari() {
+  const st = DURUM.stok, enCok = Math.max(1, st["1"], st["2"], st["3"]);
+  return [1, 2, 3].map(s => '<div class="depo-satir"><span>' + SINIF[s] + '</span><div class="depo-cubuk"><i class="s' + s + '" style="width:' +
+    (st[s] * 100 / enCok).toFixed(1) + '%"></i></div><b>' + kg(st[s]) + "</b></div>").join("");
+}
+
 function ureticiAd(id) {
   const u = DURUM.ureticiler.find(x => x.id === id);
   return u ? kac(u.ad) : "#" + id;
@@ -99,10 +139,19 @@ function ciz() {
   const odenen = d.ureticiler.reduce((a, u) => a + u.odenen + u.avans, 0);
   const stok = d.stok["1"] + d.stok["2"] + d.stok["3"];
   const bekleyen = d.teslimatlar.filter(t => t.durum === "Tartıldı").length;
+  const IK = {
+    kantar: '<path d="M12 3v17M5 20h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/>',
+    para: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>',
+    odeme: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    depo: '<path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/>',
+    kisi: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+  };
   $("#kpi").innerHTML = [
-    ["Kabul edilen fıstık", kg(kabul)], ["Net hakediş", tl(hakedis)],
-    ["Ödenen + avans", tl(odenen)], ["Depo stoku", kg(stok)], ["Kalite bekleyen", bekleyen + " teslimat"]
-  ].map(([a, b]) => '<div class="kpi"><span>' + a + "</span><b>" + b + "</b></div>").join("");
+    ["kantar", "Kabul edilen fıstık", kg(kabul)], ["para", "Net hakediş", tl(hakedis)],
+    ["odeme", "Ödenen + avans", tl(odenen)], ["depo", "Depo stoku", kg(stok)], ["kisi", "Üretici", d.ureticiler.length + " kişi"]
+  ].map(([i, a, b]) => '<div class="kpi"><div class="kpi-ikon"><svg viewBox="0 0 24 24">' + IK[i] + "</svg></div><div><span>" + a + "</span><b>" + b + "</b></div></div>").join("");
+  $("#kalite-sayac").textContent = bekleyen ? String(bekleyen) : "";
+  panelCiz(g);
 
   // Üretici seçimleri
   $$(".uretici-sec").forEach(sel => {
@@ -113,8 +162,10 @@ function ciz() {
   });
 
   // Üreticiler
+  const ara = ($("#uretici-ara").value || "").toLocaleLowerCase("tr");
   $("#t-uretici").innerHTML = tablo(["No", "Ad soyad", "Kimlik no", "Durum", "Hakediş", "Ödenebilir", ""],
-    d.ureticiler.map(u => [u.id, kac(u.ad), kac(u.kimlikNo),
+    d.ureticiler.filter(u => !ara || u.ad.toLocaleLowerCase("tr").includes(ara) || u.kimlikNo.includes(ara)).map(u => [u.id,
+      '<span class="avatar">' + kac(basHarf(u.ad)) + "</span>" + kac(u.ad), kac(u.kimlikNo),
       u.aktif ? '<span class="rozet r-iyi">Aktif</span>' : '<span class="rozet r-kotu">Askıda</span>',
       tl(u.hakedis), tl(u.odenebilir),
       '<button class="dugme kucuk ikincil" data-satir="' + (u.aktif ? "askiya-al " : "aktif-et ") + u.id + '">' +
@@ -130,14 +181,14 @@ function ciz() {
   const bekleyenler = d.teslimatlar.filter(t => t.durum === "Tartıldı");
   $("#t-kalite").innerHTML = bekleyenler.length ? bekleyenler.map(t =>
     '<div class="kalite-satir" data-id="' + t.id + '">' +
-    '<div class="kalite-bilgi"><b>Teslimat ' + t.id + "</b> · " + ureticiAd(t.uretici) + " · " + t.gun + ". gün · net " + kg(t.net) + "</div>" +
+    '<div class="kalite-bilgi"><span class="rozet r-bekle">#' + t.id + "</span><b>" + ureticiAd(t.uretici) + "</b><span>" + t.gun + '. gün</span><span class="net">net ' + kg(t.net) + "</span></div>" +
     '<div class="kalite-form">' +
     '<select class="k-sinif">' + [1, 2, 3].map(s => {
       const f = gecerliFiyat(t.gun, s);
       return '<option value="' + s + '">' + SINIF[s] + (f ? " · " + tl(f) + "/kg" : " · fiyat yok") + "</option>";
     }).join("") + "</select>" +
     '<input class="k-yabanci" inputmode="decimal" value="0" aria-label="Yabancı madde yüzde"><span class="birim">% yabancı madde</span>' +
-    '<button class="dugme kucuk" data-kalite="kabul">Kabul</button>' +
+    '<button class="dugme kucuk" data-kalite="kabul">Kabul</button><span class="ayrac"></span>' +
     '<input class="k-sebep" placeholder="ret sebebi" aria-label="Ret sebebi">' +
     '<button class="dugme kucuk tehlike" data-kalite="ret">Ret</button>' +
     '<button class="dugme kucuk ikincil" data-kalite="iptal">İptal</button>' +
@@ -146,8 +197,9 @@ function ciz() {
   // Fiyat
   $("#fiyat-kartlari").innerHTML = [1, 2, 3].map(s => {
     const f = gecerliFiyat(g, s);
-    return '<div class="fiyat-kart"><span>' + SINIF[s] + "</span><b>" + (f ? tl(f) : "—") + "</b><small>/ kg · " + g + ". gün</small></div>";
+    return '<div class="fiyat-kart s' + s + '"><span>' + SINIF[s] + "</span><b>" + (f ? tl(f) : "—") + "</b><small>/ kg · " + g + ". gün</small></div>";
   }).join("");
+  $("#fiyat-gun-bilgi").textContent = g + ". gün için ilan edilir. Gün içinde yeniden ilan edilirse en son fiyat geçerli olur.";
   $("#t-fiyat").innerHTML = tablo(["Gün", "Sınıf", "Fiyat / kg"],
     d.fiyatlar.map(f => [f.gun + ". gün", SINIF[f.sinif], tl(f.kurusKg)]), "Henüz fiyat ilan edilmedi.");
 
@@ -161,17 +213,11 @@ function ciz() {
   kasaBilgi();
 
   // Depo
-  const enCok = Math.max(1, d.stok["1"], d.stok["2"], d.stok["3"]);
-  $("#depo-gorsel").innerHTML = [1, 2, 3].map(s =>
-    '<div class="depo-satir"><span>' + SINIF[s] + '</span><div class="depo-cubuk"><i style="width:' +
-    (d.stok[s] * 100 / enCok).toFixed(1) + '%"></i></div><b>' + kg(d.stok[s]) + "</b></div>").join("");
+  $("#depo-gorsel").innerHTML = depoCubuklari();
 
   // Raporlar
   const gunler = d.gunler.slice().sort((a, b) => a.gun - b.gun);
-  const enBuyuk = Math.max(1, ...gunler.map(o => o.netTutar));
-  $("#rapor-grafik").innerHTML = gunler.length ? '<div class="sutunlar">' + gunler.map(o =>
-    '<div class="sutun"><div class="sutun-deger">' + tl(o.netTutar) + '</div><div class="sutun-cubuk" style="height:' +
-    Math.max(2, o.netTutar * 160 / enBuyuk).toFixed(0) + 'px"></div><div class="sutun-ad">' + o.gun + ". gün</div></div>").join("") + "</div>" : "";
+  $("#rapor-grafik").innerHTML = sutunGrafik(gunler, g);
   $("#t-rapor").innerHTML = tablo(["Gün", "Teslimat", "Kantar net", "Kabul edilen", "Brüt tutar", "Kesinti", "Net tutar"],
     gunler.map(o => [o.gun + ". gün", o.teslimatSayisi, kg(o.netGram), kg(o.kabulGram), tl(o.brutTutar), tl(o.kesinti), "<b>" + tl(o.netTutar) + "</b>"]));
   ekstre();
@@ -200,7 +246,18 @@ function ekstre() {
 }
 
 // ---- Olaylar ----
+const BASLIK = {
+  panel: ["Panel", "Sezonun genel durumu"], uretici: ["Üreticiler", "Kayıt, askıya alma ve hesap özeti"],
+  kantar: ["Kantar", "Brüt ve dara tartımı"], kalite: ["Kalite kontrol", "Sınıflandırma, ret ve iptal"],
+  fiyat: ["Günlük fiyat", "Sınıf başına kilogram fiyatı"], kasa: ["Avans ve ödeme", "Üretici cari hesapları"],
+  depo: ["Depo", "Sınıf bazında stok ve çıkış"], rapor: ["Raporlar", "Günlük özet ve üretici ekstresi"],
+  gunluk: ["İşlem günlüğü", "Sistemdeki bütün işlemler"]
+};
 function sekmeAc(ad) {
+  if (!BASLIK[ad]) ad = "panel";
+  $("#baslik").textContent = BASLIK[ad][0];
+  $("#alt-baslik").textContent = BASLIK[ad][1];
+  window.scrollTo(0, 0);
   $$(".sekme").forEach(b => b.classList.toggle("aktif", b.dataset.sekme === ad));
   $$(".panel").forEach(p => p.classList.toggle("aktif", p.id === "p-" + ad));
   history.replaceState(null, "", "#" + ad);
@@ -212,6 +269,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.sekme) return sekmeAc(b.dataset.sekme);
+  if (b.dataset.git) return sekmeAc(b.dataset.git);
   if (b.dataset.gun) { $("#gun").value = Math.max(1, gun() + Number(b.dataset.gun)); return ciz(); }
   if (b.dataset.satir) return olay(b.dataset.satir);
   if (b.dataset.kalite) {
@@ -227,8 +285,8 @@ document.addEventListener("click", async e => {
   }
   if (b.id === "ornek-yukle") { ILK = true; yukle(await api("/api/ornek", {})); return bildir(true, "Örnek veriler yüklendi."); }
   if (b.id === "sifirla") {
-    if (!b.dataset.onay) { b.dataset.onay = "1"; b.textContent = "Emin misiniz?"; setTimeout(() => { delete b.dataset.onay; b.textContent = "Sıfırla"; }, 3000); return; }
-    delete b.dataset.onay; b.textContent = "Sıfırla";
+    if (!b.dataset.onay) { b.dataset.onay = "1"; b.textContent = "Emin misiniz? Tekrar basın"; setTimeout(() => { delete b.dataset.onay; b.textContent = "Tüm kayıtları sıfırla"; }, 3000); return; }
+    delete b.dataset.onay; b.textContent = "Tüm kayıtları sıfırla";
     yukle(await api("/api/sifirla", {})); return bildir(true, "Günlük sıfırlandı.");
   }
 });
@@ -263,7 +321,16 @@ document.addEventListener("submit", async e => {
       satir = "depo-cikis " + v("sinif") + " " + g; break;
     }
   }
-  if (satir && await olay(satir)) f.reset();
+  if (satir && await olay(satir)) { f.reset(); $("#net-goster").textContent = "Net: — kg"; }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "uretici-ara") ciz();
+  const f = e.target.closest('form[data-islem="tartim"]');
+  if (f) {
+    const b = gramOku(f.elements.brut.value), d = gramOku(f.elements.dara.value);
+    $("#net-goster").textContent = "Net: " + (b !== null && d !== null && b > d ? kg(b - d) : "— kg");
+  }
 });
 
 document.addEventListener("change", e => {
@@ -273,8 +340,7 @@ document.addEventListener("change", e => {
 });
 
 (async () => {
-  const ac = location.hash.slice(1);
-  if (ac && $("#p-" + ac)) sekmeAc(ac);
+  sekmeAc(location.hash.slice(1) || "panel");
   try { yukle(await api("/api/durum")); }
-  catch (e) { bildir(false, "Sunucuya ulaşılamadı. Uygulamayı 'python3 web/sunucu.py' ile başlatın."); }
+  catch (e) { bildir(false, "Sunucuya ulaşılamadı."); }
 })();
