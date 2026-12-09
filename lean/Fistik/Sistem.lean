@@ -120,7 +120,7 @@ def teslimatIptal (d : Durum) (tid : TeslimatId) (sebep : String) : Except Hata 
   let t ← d.teslimatBul tid
   match t.durum with
   | .tartildi => return d.teslimatGuncelle { t with durum := .iptal sebep }
-  | _ => throw (.gecersizGecis tid "yalnızca 'Tartıldı' durumundaki teslimat iptal edilebilir (B-09 AÇIK)")
+  | _ => throw (.gecersizGecis tid "yalnızca 'Tartıldı' durumundaki teslimat iptal edilebilir; fiyatlanmış kayıt düzeltme kaydıyla değişir")
 
 def avansVer (d : Durum) (u : UreticiId) (g : Gun) (t : Kurus) : Except Hata Durum := do
   let _ ← d.ureticiAktif u
