@@ -17,13 +17,15 @@ theorem odenen_hakedisi_asmaz (d : Durum) : ∀ h ∈ d.hesaplar, h.odenen ≤ h
 theorem Hesap.ode_sonrasi {h h' : Hesap} {t : Kurus} (e : h.ode t = .ok h') :
     h'.odenen + h'.avans ≤ h'.hakedis := by
   unfold Hesap.ode at e
-  split at e
-  · cases e
-  · split at e
-    · cases e
-      try dsimp only
+  by_cases h0 : t = 0
+  · simp [h0] at e
+  · by_cases c : h.odenen + h.avans + t ≤ h.hakedis
+    · rw [if_neg h0, dif_pos c] at e
+      cases e
+      show h.odenen + t + h.avans ≤ h.hakedis
       omega
-    · cases e
+    · rw [if_neg h0, dif_neg c] at e
+      cases e
 
 /-! ## D3. Depo: çıkış kütleyi korur ve stoğu eksiye düşüremez. -/
 theorem Stok.miktar_ayarla (s : Stok) (k : Sinif) (g : Gram) : (s.ayarla k g).miktar k = g := by
@@ -37,13 +39,15 @@ theorem Stok.miktar_ekle (s : Stok) (k : Sinif) (g : Gram) :
 theorem Stok.cikar_korunum {s s' : Stok} {k : Sinif} {g : Gram}
     (e : s.cikar k g = .ok s') : s'.miktar k + g = s.miktar k := by
   unfold Stok.cikar at e
-  split at e
-  · cases e
-  · split at e
-    · cases e
+  by_cases h0 : g = 0
+  · simp [h0] at e
+  · by_cases c : g ≤ s.miktar k
+    · rw [if_neg h0, if_pos c] at e
+      cases e
       rw [Stok.miktar_ayarla]
       omega
-    · cases e
+    · rw [if_neg h0, if_neg c] at e
+      cases e
 
 theorem depoCikis_korunum {d d' : Durum} {s : Sinif} {g : Gram}
     (e : depoCikis d s g = .ok d') : d'.stok.miktar s + g = d.stok.miktar s := by
