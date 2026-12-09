@@ -143,7 +143,7 @@ def main():
         kontrol("G29", "yeni personel girer, şifresini değiştirmesi istenir", kod == 200 and c["parolaDegismeli"])
         kod, _, _ = z.istek("/api/olay", {"satir": "kabul 9 1 10"})
         kontrol("G30", "şifresini değiştirmeden işlem yapamaz", kod == 403)
-        z.istek("/api/parola", {"eski": "Gecici.12345", "yeni": "Kalite.Zeynep7"})
+        z.istek("/api/parola", {"eski": "Gecici.12345", "yeni": "Kalite.Yeni2026"})
         kod, c, _ = z.istek("/api/ben")
         kontrol("G31", "şifresini değiştirince rolüyle çalışır", c["rol"] == "kalite" and not c["parolaDegismeli"])
 
