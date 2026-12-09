@@ -55,7 +55,7 @@ def baslikAyir (metin : String) : String × String :=
 /-- Ürün (web uygulaması): arayüz dosyalarını olduğu gibi kopyalar. -/
 def siteUret (uygulama cikti : System.FilePath) : IO Unit := do
   IO.FS.createDirAll cikti
-  for f in ["index.html", "stil.css", "uygulama.js"] do
+  for f in ["index.html", "anasayfa.css", "anasayfa.js", "panel.html", "stil.css", "uygulama.js"] do
     IO.FS.writeFile (cikti / f) (← IO.FS.readFile (uygulama / f))
   IO.println s!"Uygulama dosyaları hazır: {cikti}"
 

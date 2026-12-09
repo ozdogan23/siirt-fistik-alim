@@ -3,192 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fıstık Alım Sistemi</title>
-<link rel="stylesheet" href="stil.css">
+<title>Siirt Fıstık Alım · Adil tartı, şeffaf fiyat, zamanında ödeme</title>
+<link rel="stylesheet" href="anasayfa.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='17' rx='10' ry='13' fill='%23e9dcc3'/%3E%3Cpath d='M16 6c5 4 6 13 0 22-6-9-5-18 0-22z' fill='%236b9a3a'/%3E%3C/svg%3E">
 </head>
 <body>
-<div class="duzen">
-  <aside class="yan">
-    <div class="marka">
+
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="marka" href="index.html">
       <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="21" rx="13" ry="16" fill="#efe2c8"/><path d="M20 7c7 5 8 17 0 28-8-11-7-23 0-28z" fill="#7fb04a"/><path d="M20 9c3 6 3 16 0 24" stroke="#4c7a24" stroke-width="1.5" fill="none"/></svg>
-      <div><b>Fıstık Alım</b><span>Üretici ve ödeme sistemi</span></div>
-    </div>
-    <nav class="yan-menu" role="tablist">
-      <button class="sekme aktif" data-sekme="panel"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Panel</button>
-      <button class="sekme" data-sekme="uretici"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6.2 4.5 1.8 4.5 4.5"/></svg>Üreticiler</button>
-      <button class="sekme" data-sekme="kantar"><svg viewBox="0 0 24 24"><path d="M12 3v17M5 20h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/></svg>Kantar</button>
-      <button class="sekme" data-sekme="kalite"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5l2 2 3.5-4"/></svg>Kalite<span class="sayac" id="kalite-sayac"></span></button>
-      <button class="sekme" data-sekme="fiyat"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/><circle cx="16" cy="8" r="1.5"/></svg>Günlük fiyat</button>
-      <button class="sekme" data-sekme="kasa"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>Avans ve ödeme</button>
-      <button class="sekme" data-sekme="depo"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/></svg>Depo</button>
-      <button class="sekme" data-sekme="rapor"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Raporlar</button>
-      <button class="sekme" data-sekme="gunluk"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>İşlem günlüğü</button>
+      <span><b>Siirt Fıstık Alım</b><small>Üretici ve ödeme sistemi</small></span>
+    </a>
+    <nav class="menu">
+      <a href="#fiyatlar">Günün fiyatları</a>
+      <a href="#surec">Nasıl çalışır</a>
+      <a href="#siniflar">Kalite sınıfları</a>
+      <a href="#kesintiler">Kesintiler</a>
     </nav>
-    <div class="yan-alt">
-      <button class="baglanti" id="ornek-yukle">Örnek verileri yükle</button>
-      <button class="baglanti tehlike-yazi" id="sifirla">Tüm kayıtları sıfırla</button>
-    </div>
-  </aside>
-
-  <div class="icerik">
-    <header class="ust">
-      <div>
-        <h1 id="baslik">Panel</h1>
-        <p id="alt-baslik" class="alt-baslik">Sezonun genel durumu</p>
-      </div>
-      <div class="gun-sec">
-        <button class="dugme ikincil yuvarlak" data-gun="-1" aria-label="Önceki gün">‹</button>
-        <label for="gun">Sezon günü</label>
-        <input id="gun" type="number" min="1" value="1">
-        <button class="dugme ikincil yuvarlak" data-gun="1" aria-label="Sonraki gün">›</button>
-      </div>
-    </header>
-
-    <main>
-      <!-- PANEL -->
-      <section class="panel aktif" id="p-panel">
-        <div class="karsilama">
-          <div>
-            <h2 id="karsilama-baslik">Hoş geldiniz</h2>
-            <p id="karsilama-metin"></p>
-          </div>
-          <div class="hizli">
-            <button class="hizli-dugme" data-git="kantar"><svg viewBox="0 0 24 24"><path d="M12 3v17M5 20h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/></svg>Yeni tartım</button>
-            <button class="hizli-dugme" data-git="kalite"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg>Kalite kontrol</button>
-            <button class="hizli-dugme" data-git="fiyat"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/></svg>Fiyat ilanı</button>
-            <button class="hizli-dugme" data-git="kasa"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/></svg>Ödeme yap</button>
-          </div>
-        </div>
-        <div class="kpiler" id="kpi"></div>
-        <div class="izgara-3">
-          <div class="kart genis">
-            <div class="kart-ust"><h3>Günlük alım (net tutar)</h3><span class="etiket-acik">son 7 gün</span></div>
-            <div id="panel-grafik"></div>
-          </div>
-          <div class="kart">
-            <div class="kart-ust"><h3>Bugünün fiyatları</h3><button class="link-dugme" data-git="fiyat">Düzenle</button></div>
-            <div id="panel-fiyat" class="fiyat-liste"></div>
-          </div>
-          <div class="kart">
-            <div class="kart-ust"><h3>Depo</h3><button class="link-dugme" data-git="depo">Ayrıntı</button></div>
-            <div id="panel-depo"></div>
-          </div>
-          <div class="kart">
-            <div class="kart-ust"><h3>En çok hakediş</h3><button class="link-dugme" data-git="kasa">Kasa</button></div>
-            <div id="panel-uretici"></div>
-          </div>
-          <div class="kart">
-            <div class="kart-ust"><h3>Son işlemler</h3><button class="link-dugme" data-git="gunluk">Tümü</button></div>
-            <div id="panel-son" class="akis"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ÜRETİCİLER -->
-      <section class="panel" id="p-uretici">
-        <div class="iki-kolon">
-          <form class="kart form" data-islem="uretici">
-            <h3>Yeni üretici</h3>
-            <label>Ad soyad <input name="ad" required placeholder="Ahmet Yılmaz"></label>
-            <label>T.C. kimlik no <input name="kimlik" required pattern="[0-9]{11}" placeholder="11 haneli"></label>
-            <button class="dugme">Kaydet</button>
-          </form>
-          <div class="kart"><div class="kart-ust"><h3>Kayıtlı üreticiler</h3><input class="ara" id="uretici-ara" placeholder="Ara..."></div><div id="t-uretici"></div></div>
-        </div>
-      </section>
-
-      <!-- KANTAR -->
-      <section class="panel" id="p-kantar">
-        <div class="iki-kolon">
-          <form class="kart form" data-islem="tartim">
-            <h3>Kantar tartımı</h3>
-            <label>Üretici <select name="uretici" class="uretici-sec aktifler" required></select></label>
-            <div class="yan-yana">
-              <label>Brüt (kg) <input name="brut" required inputmode="decimal" placeholder="105,0"></label>
-              <label>Dara (kg) <input name="dara" required inputmode="decimal" placeholder="5,0"></label>
-            </div>
-            <div class="net-goster" id="net-goster">Net: — kg</div>
-            <button class="dugme">Tartımı kaydet</button>
-          </form>
-          <div class="kart"><h3>Bugünün teslimatları</h3><div id="t-kantar"></div></div>
-        </div>
-      </section>
-
-      <!-- KALİTE -->
-      <section class="panel" id="p-kalite">
-        <div class="kart"><h3>Kalite kontrolü bekleyen teslimatlar</h3>
-          <p class="ipucu">Kabul edildiği anda o günün o sınıf için geçerli fiyatı kilitlenir; daha sonraki fiyat değişiklikleri bu teslimatı etkilemez.</p>
-          <div id="t-kalite"></div></div>
-      </section>
-
-      <!-- FİYAT -->
-      <section class="panel" id="p-fiyat">
-        <div class="iki-kolon">
-          <form class="kart form" data-islem="fiyat">
-            <h3>Fiyat ilanı</h3>
-            <p class="ipucu" id="fiyat-gun-bilgi"></p>
-            <label>Sınıf <select name="sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
-            <label>Fiyat (TL / kg) <input name="fiyat" required inputmode="decimal" placeholder="300,00"></label>
-            <button class="dugme">İlan et</button>
-          </form>
-          <div>
-            <div id="fiyat-kartlari" class="fiyat-kartlari"></div>
-            <div class="kart"><h3>Fiyat geçmişi</h3><div id="t-fiyat"></div></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- KASA -->
-      <section class="panel" id="p-kasa">
-        <div class="iki-kolon">
-          <form class="kart form" data-islem="kasa">
-            <h3>Avans ve ödeme</h3>
-            <label>Üretici <select name="uretici" class="uretici-sec" required></select></label>
-            <div id="kasa-bilgi" class="kasa-bilgi"></div>
-            <label>Tutar (TL) <input name="tutar" required inputmode="decimal" placeholder="1.000,00"></label>
-            <div class="dugme-satiri">
-              <button class="dugme" name="tur" value="odeme">Ödeme yap</button>
-              <button class="dugme ikincil" name="tur" value="avans">Avans ver</button>
-            </div>
-          </form>
-          <div class="kart"><h3>Üretici hesapları</h3><div id="t-kasa"></div></div>
-        </div>
-        <div class="kart"><h3>Kasa hareketleri</h3><div id="t-hareket"></div></div>
-      </section>
-
-      <!-- DEPO -->
-      <section class="panel" id="p-depo">
-        <div class="iki-kolon">
-          <form class="kart form" data-islem="depo">
-            <h3>Depodan çıkış</h3>
-            <label>Sınıf <select name="sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
-            <label>Miktar (kg) <input name="kg" required inputmode="decimal" placeholder="100,0"></label>
-            <button class="dugme">Çıkışı kaydet</button>
-          </form>
-          <div class="kart"><h3>Depo stoku</h3><div id="depo-gorsel" class="depo-buyuk"></div></div>
-        </div>
-      </section>
-
-      <!-- RAPORLAR -->
-      <section class="panel" id="p-rapor">
-        <div class="kart"><h3>Günlük alım özeti</h3><div id="rapor-grafik"></div><div id="t-rapor"></div></div>
-        <div class="kart"><div class="kart-ust"><h3>Üretici ekstresi</h3>
-          <select id="ekstre-sec" class="uretici-sec kucuk-sec"></select></div>
-          <div id="t-ekstre"></div></div>
-      </section>
-
-      <!-- GÜNLÜK -->
-      <section class="panel" id="p-gunluk">
-        <div class="kart"><h3>İşlem günlüğü</h3>
-          <p class="ipucu">Sistemdeki her kayıt bu işlem listesinden hesaplanır. Reddedilen işlemler listeye girmez.</p>
-          <div id="t-gunluk"></div></div>
-      </section>
-    </main>
+    <a class="dugme dugme-koyu" href="panel.html">Sisteme giriş
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
-</div>
-<div id="bildirim" class="bildirim" role="status" aria-live="polite"></div>
-<noscript><p>Bu uygulama JavaScript ile çalışır.</p></noscript>
-<script src="uygulama.js"></script>
+</header>
+
+<section class="kahraman">
+  <div class="kap kahraman-ic">
+    <div class="kahraman-yazi">
+      <span class="rozet"><i></i>Sezon açık · <b id="sezon-gun">—</b></span>
+      <h1>Siirt fıstığınız için<br><em>adil tartı</em>, şeffaf fiyat,<br>zamanında ödeme.</h1>
+      <p>Fıstığınız kantarda tartılır, kalite kontrolünden geçer ve o günün ilan edilen fiyatıyla hesaplanır. Fiyat, sınıf belirlendiği anda kilitlenir; kesintiler ve ödemeler kuruşu kuruşuna kayıt altındadır.</p>
+      <div class="kahraman-dugmeler">
+        <a class="dugme dugme-ana" href="panel.html">Alım paneline gir
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="dugme dugme-acik" href="#fiyatlar">Bugünün fiyatlarını gör</a>
+      </div>
+      <ul class="guven">
+        <li><svg viewBox="0 0 24 24"><path d="M12 3v17M5 20h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/></svg>Gram hassasiyetinde tartı</li>
+        <li><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Kilitli fiyat</li>
+        <li><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/></svg>Kuruşu kuruşuna ödeme</li>
+      </ul>
+    </div>
+
+    <div class="kahraman-gorsel" aria-hidden="true">
+      <svg class="fistiklar" viewBox="0 0 420 400">
+        <defs>
+          <radialGradient id="kabuk" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fbf3e2"/><stop offset=".7" stop-color="#ead8b4"/><stop offset="1" stop-color="#cdb185"/></radialGradient>
+          <linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6dc6c"/><stop offset=".6" stop-color="#6fa63a"/><stop offset="1" stop-color="#3f7020"/></linearGradient>
+          <linearGradient id="zar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a2f4a"/><stop offset="1" stop-color="#b5546b"/></linearGradient>
+        </defs>
+        <circle cx="210" cy="200" r="170" fill="#e4efd3"/>
+        <circle cx="210" cy="200" r="120" fill="#d3e6b8"/>
+        <g transform="translate(120 70) rotate(-18)">
+          <ellipse cx="60" cy="90" rx="58" ry="86" fill="url(#kabuk)"/>
+          <path d="M60 8c30 26 38 92 0 164-38-72-30-138 0-164z" fill="url(#ic)"/>
+          <path d="M60 18c-14 30-16 90 0 140" stroke="url(#zar)" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
+          <path d="M60 14c18 40 16 100 0 150" stroke="#305a17" stroke-width="2" fill="none" opacity=".5"/>
+        </g>
+        <g transform="translate(232 130) rotate(22)">
+          <ellipse cx="48" cy="72" rx="46" ry="68" fill="url(#kabuk)"/>
+          <path d="M48 8c24 22 30 74 0 130-30-56-24-108 0-130z" fill="url(#ic)"/>
+          <path d="M48 16c-11 24-12 72 0 112" stroke="url(#zar)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>
+        </g>
+        <g transform="translate(70 230) rotate(-58)">
+          <ellipse cx="38" cy="56" rx="36" ry="52" fill="url(#kabuk)"/>
+          <path d="M38 8c18 16 22 58 0 98-22-40-18-82 0-98z" fill="url(#ic)"/>
+        </g>
+        <g transform="translate(300 270) rotate(64)">
+          <ellipse cx="30" cy="44" rx="28" ry="41" fill="url(#kabuk)"/>
+          <path d="M30 6c14 13 17 45 0 77-17-32-14-64 0-77z" fill="url(#ic)"/>
+        </g>
+        <path d="M330 70c18-8 40-4 52 10-18 10-40 8-52-10z" fill="#6fa63a"/>
+        <path d="M330 70c18 2 34 6 52 10" stroke="#3f7020" stroke-width="1.5" fill="none"/>
+      </svg>
+
+      <div class="yuzen yuzen-1">
+        <span>1. sınıf · bugün</span>
+        <b id="yuzen-fiyat">—</b>
+        <small>kg başına</small>
+      </div>
+      <div class="yuzen yuzen-2">
+        <span class="yuzen-ikon"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>
+        <div><b id="yuzen-teslimat">—</b><small>bu sezon kabul edilen teslimat</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sayilar">
+  <div class="kap sayilar-ic">
+    <div><b id="s-kabul">—</b><span>kabul edilen fıstık</span></div>
+    <div><b id="s-uretici">—</b><span>kayıtlı üretici</span></div>
+    <div><b id="s-hakedis">—</b><span>üreticilere yazılan net hakediş</span></div>
+    <div><b id="s-odenen">—</b><span>ödenen ve verilen avans</span></div>
+  </div>
+</section>
+
+<section class="bolum" id="fiyatlar">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Günün fiyatları</span>
+      <h2>Bugün ilan edilen alım fiyatları</h2>
+      <p id="fiyat-alt">Fiyatlar her gün sınıf sınıf ilan edilir. Teslimatınız, kalite sınıfı belirlendiği anda o günün fiyatıyla hesaplanır.</p>
+    </div>
+    <div class="fiyat-kartlari" id="fiyat-kartlari">
+      <div class="fiyat-kart bos">Fiyatlar yükleniyor…</div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum bolum-koyu" id="surec">
+  <div class="kap">
+    <div class="bolum-bas">
+      <span class="ust-yazi">Nasıl çalışır</span>
+      <h2>Bahçeden kasaya dört adım</h2>
+    </div>
+    <ol class="adimlar">
+      <li>
+        <span class="adim-no">1</span>
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg>
+        <h3>Kayıt</h3>
+        <p>Kimlik numaranızla bir kez kayıt olursunuz. Aynı kimlikle ikinci kayıt açılmaz.</p>
+      </li>
+      <li>
+        <span class="adim-no">2</span>
+        <svg viewBox="0 0 24 24"><path d="M12 3v17M5 20h14M6 7h12M6 7l-3 7h6zM18 7l-3 7h6z"/></svg>
+        <h3>Kantar</h3>
+        <p>Brüt ve dara gram olarak tartılır; net ağırlık sizin gözünüz önünde hesaplanır.</p>
+      </li>
+      <li>
+        <span class="adim-no">3</span>
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5l2 2 3.5-4"/></svg>
+        <h3>Kalite</h3>
+        <p>Sınıf ve yabancı madde oranı belirlenir. Fiyat bu anda kilitlenir, sonradan değişmez.</p>
+      </li>
+      <li>
+        <span class="adim-no">4</span>
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>
+        <h3>Ödeme</h3>
+        <p>Kesintiler düşülür, hakedişiniz hesabınıza yazılır. Avans ve ödemeler tek ekstrede görünür.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="bolum" id="siniflar">
+  <div class="kap iki-kolon">
+    <div class="bolum-bas sol">
+      <span class="ust-yazi">Kalite sınıfları</span>
+      <h2>Her fıstık kendi sınıfında değerlenir</h2>
+      <p>Kalite kontrolünde teslimat üç sınıftan birine ayrılır. Yabancı madde oranı binde olarak ölçülür ve yalnızca temiz fıstık ağırlığı ödenir.</p>
+      <div class="ornek-hesap">
+        <span>Örnek: 100 kg net, binde 20 yabancı madde</span>
+        <b>100 kg × (1000 − 20) / 1000 = 98 kg ödenir</b>
+      </div>
+    </div>
+    <div class="sinif-listesi">
+      <div class="sinif s1"><span class="sinif-rozet">1</span><div><h3>1. sınıf</h3><p>İri, açık ağızlı, dolgun iç. En yüksek fiyat.</p></div></div>
+      <div class="sinif s2"><span class="sinif-rozet">2</span><div><h3>2. sınıf</h3><p>Orta boy, düzgün renk. Günlük ikinci fiyat.</p></div></div>
+      <div class="sinif s3"><span class="sinif-rozet">3</span><div><h3>3. sınıf</h3><p>Küçük ya da kapalı ağızlı. Sanayilik değerlendirme.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum bolum-acik" id="kesintiler">
+  <div class="kap iki-kolon">
+    <div class="bolum-bas sol">
+      <span class="ust-yazi">Kesintiler</span>
+      <h2>Saklı kesinti yok</h2>
+      <p>Brüt tutardan yalnızca aşağıdaki kesintiler düşülür. Her teslimatın dökümü tek tek gösterilir.</p>
+    </div>
+    <div class="kesinti-kart">
+      <div class="kesinti-satir"><span>Gelir vergisi stopajı</span><b id="k-stopaj">—</b></div>
+      <div class="kesinti-satir"><span>Borsa tescil ücreti</span><b id="k-borsa">—</b></div>
+      <div class="kesinti-satir"><span>Bağ-Kur kesintisi</span><b id="k-bagkur">—</b></div>
+      <div class="kesinti-satir toplam"><span>Açık avans üst sınırı</span><b id="k-avans">—</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="cagri">
+  <div class="kap cagri-ic">
+    <div>
+      <h2>Alım merkezi personeli misiniz?</h2>
+      <p>Kantar, kalite, fiyat, kasa ve depo işlemlerinin hepsi alım panelinde.</p>
+    </div>
+    <a class="dugme dugme-ana" href="panel.html">Alım paneline gir
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<footer class="alt">
+  <div class="kap alt-ic">
+    <span>© Siirt Fıstık Alım</span>
+    <span>Siirt</span>
+  </div>
+</footer>
+
+<script src="anasayfa.js"></script>
 </body>
 </html>

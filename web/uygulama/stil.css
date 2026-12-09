@@ -11,7 +11,7 @@ svg { display:block; }
 
 .duzen { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
 .yan { background:linear-gradient(180deg, var(--yan), var(--yan2)); color:#dfe9d3; padding:20px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; }
-.marka { display:flex; align-items:center; gap:10px; padding:4px 8px 22px; }
+.marka { text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px; padding:4px 8px 22px; }
 .marka svg { width:40px; height:40px; }
 .marka b { display:block; color:#fff; font-size:1.08rem; letter-spacing:.2px; }
 .marka span { font-size:.76rem; color:#a9c08f; }
@@ -24,7 +24,7 @@ svg { display:block; }
 .sayac { margin-left:auto; background:var(--altin); color:#2a2000; border-radius:999px; font-size:.72rem; font-weight:800; padding:1px 8px; }
 .sayac:empty { display:none; }
 .yan-alt { margin-top:auto; display:flex; flex-direction:column; gap:4px; padding-top:16px; border-top:1px solid rgba(255,255,255,.1); }
-.baglanti { background:none; border:none; color:#a9c08f; font:inherit; font-size:.85rem; text-align:left; padding:6px 12px; cursor:pointer; border-radius:8px; }
+.baglanti { text-decoration:none; display:block; background:none; border:none; color:#a9c08f; font:inherit; font-size:.85rem; text-align:left; padding:6px 12px; cursor:pointer; border-radius:8px; }
 .baglanti:hover { background:rgba(255,255,255,.07); color:#fff; }
 .tehlike-yazi { color:#e8a3aa; }
 
