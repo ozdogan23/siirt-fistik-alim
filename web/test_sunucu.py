@@ -105,6 +105,77 @@ def main():
         k.istek("/api/cikis", {})
         kod, _, _ = k.istek("/api/durum")
         kontrol("G16", "çıkıştan sonra oturum geçersiz", kod == 401)
+
+        # --- Şifre değiştirme ---
+        m = Tarayici()
+        m.istek("/api/giris", {"kullanici": "muhasebe", "parola": "Fistik.Muhasebe26"})
+        m2 = Tarayici()
+        m2.istek("/api/giris", {"kullanici": "muhasebe", "parola": "Fistik.Muhasebe26"})   # ikinci cihaz
+        kod, c, _ = m.istek("/api/parola", {"eski": "yanlis", "yeni": "YeniSifre2026"})
+        kontrol("G17", "mevcut şifre yanlışsa değişmez", kod == 400)
+        kod, c, _ = m.istek("/api/parola", {"eski": "Fistik.Muhasebe26", "yeni": "kisa1"})
+        kontrol("G18", "zayıf şifre kabul edilmez", kod == 400 and "10" in c["mesaj"])
+        kod, c, _ = m.istek("/api/parola", {"eski": "Fistik.Muhasebe26", "yeni": "muhasebe2026x"})
+        kontrol("G19", "kullanıcı adını içeren şifre kabul edilmez", kod == 400)
+        kod, c, _ = m.istek("/api/parola", {"eski": "Fistik.Muhasebe26", "yeni": "KuruYemis.2026"})
+        kontrol("G20", "kurala uyan şifre değişir", kod == 200 and c["tamam"])
+        kod, _, _ = m2.istek("/api/durum")
+        kontrol("G21", "şifre değişince diğer cihazdaki oturum kapanır", kod == 401)
+        kod, _, _ = m.istek("/api/durum")
+        kontrol("G22", "şifreyi değiştiren cihazın oturumu sürer", kod == 200)
+        kod, _, _ = Tarayici().istek("/api/giris", {"kullanici": "muhasebe", "parola": "Fistik.Muhasebe26"})
+        kod2, _, _ = Tarayici().istek("/api/giris", {"kullanici": "muhasebe", "parola": "KuruYemis.2026"})
+        kontrol("G23", "eski şifre artık geçmez, yenisi geçer", kod == 401 and kod2 == 200)
+
+        # --- Kullanıcı yönetimi (yalnız yönetici) ---
+        kod, _, _ = m.istek("/api/kullanicilar")
+        kontrol("G24", "yönetici olmayan kullanıcı listesini göremez", kod == 403)
+        kod, _, _ = m.istek("/api/kullanici-ekle", {"kullanici": "zeynep", "ad": "Zeynep", "rol": "yonetici", "parola": "Gecici.12345"})
+        kontrol("G25", "yönetici olmayan kullanıcı ekleyemez", kod == 403)
+        kod, c, _ = y.istek("/api/kullanici-ekle", {"kullanici": "zeynep", "ad": "Zeynep Kaya", "rol": "kalite", "parola": "Gecici.12345"})
+        kontrol("G26", "yönetici yeni personel ekler", kod == 200 and c["tamam"])
+        kod, _, _ = y.istek("/api/kullanici-ekle", {"kullanici": "zeynep", "ad": "Başka", "rol": "kalite", "parola": "Gecici.12345"})
+        kontrol("G27", "aynı kullanıcı adı ikinci kez eklenemez", kod == 409)
+        kod, _, _ = y.istek("/api/kullanici-ekle", {"kullanici": "ali", "ad": "Ali", "rol": "patron", "parola": "Gecici.12345"})
+        kontrol("G28", "tanımsız rol verilemez", kod == 400)
+        z = Tarayici()
+        kod, c, _ = z.istek("/api/giris", {"kullanici": "zeynep", "parola": "Gecici.12345"})
+        kontrol("G29", "yeni personel girer, şifresini değiştirmesi istenir", kod == 200 and c["parolaDegismeli"])
+        kod, _, _ = z.istek("/api/olay", {"satir": "kabul 9 1 10"})
+        kontrol("G30", "şifresini değiştirmeden işlem yapamaz", kod == 403)
+        z.istek("/api/parola", {"eski": "Gecici.12345", "yeni": "Kalite.Zeynep7"})
+        kod, c, _ = z.istek("/api/ben")
+        kontrol("G31", "şifresini değiştirince rolüyle çalışır", c["rol"] == "kalite" and not c["parolaDegismeli"])
+
+        # --- Şifre sıfırlama ---
+        kod, c, _ = y.istek("/api/parola-sifirla", {"kullanici": "zeynep", "yeni": "Gecici.67890"})
+        kod2, _, _ = z.istek("/api/durum")
+        kontrol("G32", "yönetici şifre sıfırlayınca açık oturum kapanır", kod == 200 and kod2 == 401)
+        kod, c, _ = Tarayici().istek("/api/giris", {"kullanici": "zeynep", "parola": "Gecici.67890"})
+        kontrol("G33", "geçici şifreyle girilir ve değiştirmesi istenir", kod == 200 and c["parolaDegismeli"])
+
+        # --- Beni hatırla ---
+        h1 = Tarayici()
+        _, _, b1 = h1.istek("/api/giris", {"kullanici": "kalite", "parola": "Fistik.Kalite26", "hatirla": True})
+        _, _, b2 = Tarayici().istek("/api/giris", {"kullanici": "kalite", "parola": "Fistik.Kalite26", "hatirla": False})
+        kontrol("G34", "beni hatırla 30 günlük çerez verir, seçilmezse tarayıcı kapanınca biter",
+                "Max-Age=2592000" in b1.get("Set-Cookie", "") and "Max-Age" not in b2.get("Set-Cookie", ""))
+        dosya = open(os.path.join(veri, "oturumlar.json"), encoding="utf-8").read()
+        kontrol("G35", "oturum dosyasında jeton değil özeti saklanır", h1.cerez.split("=", 1)[1] not in dosya)
+    finally:
+        sunucu.terminate()
+        sunucu.wait()
+
+    # Sunucu yeniden başlasa da "beni hatırla" oturumu sürer
+    sunucu = subprocess.Popen([sys.executable, os.path.join(KOK, "web", "sunucu.py")], env=ortam)
+    try:
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(ADRES + "/index.html", timeout=1); break
+            except Exception:
+                time.sleep(0.2)
+        kod, c, _ = h1.istek("/api/ben")
+        kontrol("G36", "sunucu yeniden başlasa da hatırlanan oturum sürer", kod == 200 and c["kullanici"] == "kalite")
     finally:
         sunucu.terminate()
 

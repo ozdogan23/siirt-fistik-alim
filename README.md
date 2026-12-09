@@ -56,6 +56,11 @@ Ana sayfa herkese açıktır; panel kullanıcı adı ve parola ister. İlk çal�
 | `muhasebe` | `Fistik.Muhasebe26` | Muhasebe | Avans, ödeme, tahsilat |
 | `satis` | `Fistik.Satis26` | Satış sorumlusu | Müşteri, satış fiyatı, sipariş, sevk |
 
+Panelde "Hesabım" ekranından herkes kendi şifresini değiştirir (en az 10 karakter, harf ve rakam,
+kullanıcı adını içeremez). Yönetici "Kullanıcılar" ekranından personel ekler ve geçici şifre verir;
+geçici şifreyle giren kişi işlem yapmadan önce kendi şifresini belirler. Giriş ekranındaki "Beni hatırla"
+oturumu 30 gün açık tutar (sunucu yeniden başlasa da); seçilmezse tarayıcı kapanınca oturum biter.
+
 Yetki tablosu `lean/Fistik/Yetki.lean` dosyasındadır; sunucu her işlemden önce `fistik yetki <rol>` ile Lean'e sorar.
 
 ## Belirlenimcilik nasıl gösterilir?

@@ -29,6 +29,8 @@
       <button class="sekme" data-sekme="tahsilat"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/></svg>Fatura ve tahsilat</button>
       <div class="menu-baslik">Genel</div>
       <button class="sekme" data-sekme="rapor"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Raporlar</button>
+      <button class="sekme" data-sekme="kullanicilar"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><rect x="15" y="11" width="7" height="6" rx="1.2"/><path d="M16.5 11V9.5a2 2 0 014 0V11"/></svg>Kullanıcılar</button>
+      <button class="sekme" data-sekme="hesap"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></svg>Hesabım</button>
       <button class="sekme" data-sekme="gunluk"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>İşlem günlüğü</button>
     </nav>
     <div class="yan-alt">
@@ -256,6 +258,54 @@
         <div class="kart"><div class="kart-ust"><h3>Üretici ekstresi</h3>
           <select id="ekstre-sec" class="uretici-sec kucuk-sec"></select></div>
           <div id="t-ekstre"></div></div>
+      </section>
+
+      <!-- HESABIM -->
+      <section class="panel" id="p-hesap">
+        <div class="uyari-serit" id="degistir-uyari" hidden>
+          <b>Şifrenizi değiştirmeniz gerekiyor.</b> Yönetici size geçici bir şifre verdi. Yeni şifrenizi belirleyene kadar işlem yapamazsınız.
+        </div>
+        <div class="iki-kolon">
+          <form class="kart form" data-hesap="parola" autocomplete="on">
+            <h3>Şifremi değiştir</h3>
+            <input type="text" name="username" id="hesap-kullanici" autocomplete="username" hidden>
+            <label>Mevcut şifre <input name="eski" type="password" autocomplete="current-password" required></label>
+            <label>Yeni şifre <input name="yeni" type="password" autocomplete="new-password" required></label>
+            <label>Yeni şifre (tekrar) <input name="tekrar" type="password" autocomplete="new-password" required></label>
+            <div class="parola-gostergesi" id="parola-gostergesi"></div>
+            <button class="dugme">Şifreyi değiştir</button>
+          </form>
+          <div class="kart">
+            <h3>Hesap bilgileri</h3>
+            <div id="hesap-bilgi" class="fiyat-liste"></div>
+            <h3 class="ust-bosluk">Şifre kuralları</h3>
+            <ul class="kural-listesi">
+              <li>En az 10 karakter</li>
+              <li>En az bir harf ve bir rakam</li>
+              <li>Kullanıcı adınızı içeremez</li>
+              <li>Eski şifrenizle aynı olamaz</li>
+            </ul>
+            <p class="ipucu">Şifre değişince diğer cihazlardaki açık oturumlarınız kapanır.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KULLANICILAR (yönetici) -->
+      <section class="panel" id="p-kullanicilar">
+        <div class="iki-kolon">
+          <form class="kart form" data-hesap="kullanici-ekle" autocomplete="off">
+            <h3>Yeni personel</h3>
+            <label>Ad soyad <input name="ad" required placeholder="Zeynep Kaya"></label>
+            <label>Kullanıcı adı <input name="kullanici" required pattern="[a-z0-9._\-]{3,20}" placeholder="zeynep.kaya"></label>
+            <label>Rol <select name="rol" id="rol-sec"></select></label>
+            <label>Geçici şifre <input name="parola" type="text" required autocomplete="off" placeholder="en az 10 karakter, harf ve rakam"></label>
+            <p class="ipucu">Personel ilk girişte kendi şifresini belirler.</p>
+            <button class="dugme">Personeli ekle</button>
+          </form>
+          <div class="kart"><h3>Personel</h3>
+            <p class="ipucu">Şifresini unutan ya da hesabı kilitlenen personele geçici şifre verin. Kilit de açılır, açık oturumları kapanır.</p>
+            <div id="t-kullanicilar"></div></div>
+        </div>
       </section>
 
       <!-- GÜNLÜK -->

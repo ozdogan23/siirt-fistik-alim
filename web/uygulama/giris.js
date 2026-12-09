@@ -18,10 +18,11 @@ form.addEventListener("submit", async e => {
   try {
     const r = await fetch("/api/giris", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kullanici: form.elements.kullanici.value, parola: form.elements.parola.value })
+      body: JSON.stringify({ kullanici: form.elements.kullanici.value, parola: form.elements.parola.value,
+                             hatirla: form.elements.hatirla.checked })
     });
     const c = await r.json();
-    if (c.tamam) { location.href = "panel.html"; return; }
+    if (c.tamam) { location.href = c.parolaDegismeli ? "panel.html#hesap" : "panel.html"; return; }
     hata.textContent = c.mesaj || "Giriş yapılamadı.";
     form.elements.parola.value = "";
     form.elements.parola.focus();

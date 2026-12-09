@@ -191,3 +191,11 @@ code { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fon
 .cikis:hover { background:rgba(255,255,255,.1); color:#fff; }
 .cikis svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 [hidden] { display:none !important; }
+
+.uyari-serit { background:#fff4d6; border:1px solid #ecd28a; color:#5a4300; border-radius:14px; padding:14px 18px; margin-bottom:16px; }
+.kural-listesi { margin:6px 0 10px; padding-left:20px; color:var(--soluk); }
+.ust-bosluk { margin-top:18px; }
+.parola-gostergesi { font-size:.85rem; min-height:1.2em; }
+.parola-gostergesi .iyi { color:#3c7a1a; font-weight:700; } .parola-gostergesi .kotu { color:#9b2f3c; font-weight:700; }
+.sifirla-satir { display:flex; gap:6px; align-items:center; }
+.sifirla-satir input { width:170px; padding:6px 10px; border:1px solid var(--cizgi); border-radius:8px; font:inherit; font-size:.85rem; }

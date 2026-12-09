@@ -20,7 +20,12 @@ const FORM_IZIN = {
   "satis-fiyat": "satis-fiyat", siparis: "siparis", tahsilat: "tahsilat", kasa: "odeme"
 };
 const izinli = kod => !!BEN && BEN.izinler.includes(kod);
-const sekmeGorunur = ad => ad === "panel" || (SEKME_IZIN[ad] || []).some(izinli);
+function sekmeGorunur(ad) {
+  if (BEN && BEN.parolaDegismeli) return ad === "hesap";     // önce şifre
+  if (ad === "panel" || ad === "hesap") return true;
+  if (ad === "kullanicilar") return !!BEN && BEN.rol === "yonetici";
+  return (SEKME_IZIN[ad] || []).some(izinli);
+}
 
 const $ = (s, k = document) => k.querySelector(s);
 const $$ = (s, k = document) => Array.from(k.querySelectorAll(s));
@@ -73,7 +78,7 @@ function yetkiUygula() {
     h.hidden = !var_;
   });
   $$("[data-git]").forEach(b => { b.hidden = !sekmeGorunur(b.dataset.git); });
-  $$("form[data-islem]").forEach(f => { f.hidden = !izinli(FORM_IZIN[f.dataset.islem]); });
+  $$("form[data-islem]").forEach(f => { if (FORM_IZIN[f.dataset.islem]) f.hidden = !izinli(FORM_IZIN[f.dataset.islem]); });
   $$('form[data-islem="kasa"] button[name="tur"]').forEach(b => { b.hidden = !izinli(b.value); });
   const kasa = $('form[data-islem="kasa"]');
   kasa.hidden = !izinli("odeme") && !izinli("avans");
@@ -81,6 +86,32 @@ function yetkiUygula() {
   $("#kullanici-ad").textContent = BEN.ad;
   $("#kullanici-rol").textContent = BEN.rolAd;
   $("#kullanici-harf").textContent = basHarf(BEN.ad);
+  $("#degistir-uyari").hidden = !BEN.parolaDegismeli;
+  $("#hesap-kullanici").value = BEN.kullanici;
+  $("#hesap-bilgi").innerHTML = [["Ad", BEN.ad], ["Kullanıcı adı", BEN.kullanici], ["Rol", BEN.rolAd]]
+    .map(([a, b]) => '<div class="fl"><span>' + a + "</span><b>" + kac(b) + "</b></div>").join("");
+}
+
+// Tarayıcıdaki ön kontrol yalnızca kolaylık; asıl kural sunucuda.
+function parolaSorunu(p, kullanici) {
+  if (p.length < 10) return "En az 10 karakter";
+  if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(p) || !/[0-9]/.test(p)) return "Harf ve rakam olmalı";
+  if (kullanici && p.toLowerCase().includes(kullanici.toLowerCase())) return "Kullanıcı adını içeremez";
+  return null;
+}
+
+async function kullanicilariCiz() {
+  if (!BEN || BEN.rol !== "yonetici") return;
+  let c;
+  try { c = await api("/api/kullanicilar"); } catch (e) { return; }
+  const sec = $("#rol-sec");
+  if (!sec.options.length) sec.innerHTML = c.roller.map(r => '<option value="' + r.kod + '">' + kac(r.ad) + "</option>").join("");
+  $("#t-kullanicilar").innerHTML = tablo(["Ad", "Kullanıcı adı", "Rol", "Durum", "Geçici şifre ver"],
+    c.kullanicilar.map(u => ['<span class="avatar">' + kac(basHarf(u.ad)) + "</span>" + kac(u.ad), kac(u.kullanici), kac(u.rolAd),
+      (u.kilitli ? '<span class="rozet r-kotu">Kilitli</span> ' : "") +
+      (u.degistirmeli ? '<span class="rozet r-bekle">Şifre bekliyor</span>' : '<span class="rozet r-iyi">Aktif</span>'),
+      '<div class="sifirla-satir"><input type="text" autocomplete="off" placeholder="geçici şifre" data-sifirla-girdi="' + kac(u.kullanici) + '">' +
+      '<button class="dugme kucuk ikincil" data-sifirla="' + kac(u.kullanici) + '">Ver</button></div>']));
 }
 
 let ILK = true;
@@ -363,7 +394,8 @@ const BASLIK = {
   depo: ["Depo", "Sınıf bazında stok ve çıkış"], rapor: ["Raporlar", "Günlük özet ve üretici ekstresi"],
   gunluk: ["İşlem günlüğü", "Sistemdeki bütün işlemler"],
   musteri: ["Müşteriler", "Toptancı ve kuruyemişçi kayıtları"], satis: ["Sipariş ve sevk", "Satış fiyatı, sipariş, sevkiyat"],
-  tahsilat: ["Fatura ve tahsilat", "Müşteri cari hesapları"]
+  tahsilat: ["Fatura ve tahsilat", "Müşteri cari hesapları"],
+  hesap: ["Hesabım", "Şifre ve hesap bilgileri"], kullanicilar: ["Kullanıcılar", "Personel hesapları ve şifreleri"]
 };
 function sekmeAc(ad) {
   if (!BASLIK[ad] || (BEN && !sekmeGorunur(ad))) ad = "panel";
@@ -373,6 +405,7 @@ function sekmeAc(ad) {
   $$(".sekme").forEach(b => b.classList.toggle("aktif", b.dataset.sekme === ad));
   $$(".panel").forEach(p => p.classList.toggle("aktif", p.id === "p-" + ad));
   history.replaceState(null, "", "#" + ad);
+  if (ad === "kullanicilar") kullanicilariCiz();
 }
 
 function hata(mesaj) { bildir(false, mesaj); return false; }
@@ -395,6 +428,14 @@ document.addEventListener("click", async e => {
     if (!sebep) return hata("Sebep yazın.");
     return olay((b.dataset.kalite === "ret" ? "ret " : "iptal ") + id + " " + sebep);
   }
+  if (b.dataset.sifirla) {
+    const u = b.dataset.sifirla, girdi = $('[data-sifirla-girdi="' + CSS.escape(u) + '"]'), yeni = girdi.value;
+    const sorun = parolaSorunu(yeni, u);
+    if (sorun) return hata("Geçici şifre: " + sorun + ".");
+    const c = await api("/api/parola-sifirla", { kullanici: u, yeni });
+    bildir(c.tamam, c.mesaj);
+    return kullanicilariCiz();
+  }
   if (b.id === "cikis") { await fetch("/api/cikis", { method: "POST" }); location.href = "giris.html"; return; }
   if (b.id === "ornek-yukle") { ILK = true; yukle(await api("/api/ornek", {})); return bildir(true, "Örnek veriler yüklendi."); }
   if (b.id === "sifirla") {
@@ -406,6 +447,7 @@ document.addEventListener("click", async e => {
 
 document.addEventListener("submit", async e => {
   e.preventDefault();
+  if (e.target.dataset.hesap) return hesapFormu(e.target);
   const f = e.target, v = n => (f.elements[n] ? f.elements[n].value.trim() : "");
   let satir = null;
   switch (f.dataset.islem) {
@@ -455,7 +497,34 @@ document.addEventListener("submit", async e => {
   if (satir && await olay(satir)) { f.reset(); $("#net-goster").textContent = "Net: — kg"; }
 });
 
+async function hesapFormu(f) {
+  const v = n => f.elements[n].value;
+  if (f.dataset.hesap === "parola") {
+    if (v("yeni") !== v("tekrar")) return hata("Yeni şifreler birbirini tutmuyor.");
+    const sorun = parolaSorunu(v("yeni"), BEN.kullanici);
+    if (sorun) return hata("Yeni şifre: " + sorun + ".");
+    const c = await api("/api/parola", { eski: v("eski"), yeni: v("yeni") });
+    bildir(c.tamam, c.mesaj);
+    if (c.tamam) {
+      f.reset(); $("#parola-gostergesi").textContent = "";
+      if (BEN.parolaDegismeli) { BEN.parolaDegismeli = false; yetkiUygula(); sekmeAc("panel"); yukle(await api("/api/durum")); }
+    }
+    return;
+  }
+  const sorun = parolaSorunu(v("parola"), v("kullanici"));
+  if (sorun) return hata("Geçici şifre: " + sorun + ".");
+  const c = await api("/api/kullanici-ekle", { ad: v("ad"), kullanici: v("kullanici"), rol: v("rol"), parola: v("parola") });
+  bildir(c.tamam, c.mesaj);
+  if (c.tamam) { f.reset(); kullanicilariCiz(); }
+}
+
 document.addEventListener("input", e => {
+  if (e.target.closest('form[data-hesap="parola"]') && BEN) {
+    const f = e.target.form, y = f.elements.yeni.value, t = f.elements.tekrar.value;
+    const sorun = y ? parolaSorunu(y, BEN.kullanici) : null;
+    $("#parola-gostergesi").innerHTML = !y ? "" : sorun ? '<span class="kotu">' + sorun + "</span>"
+      : t && t !== y ? '<span class="kotu">Tekrar aynı değil</span>' : '<span class="iyi">Şifre uygun</span>';
+  }
   if (e.target.id === "uretici-ara") ciz();
   if (e.target.closest('form[data-islem="siparis"]') && DURUM) siparisBilgi();
   const f = e.target.closest('form[data-islem="tartim"]');
@@ -477,7 +546,7 @@ document.addEventListener("change", e => {
   try {
     BEN = await api("/api/ben");
     yetkiUygula();
-    sekmeAc(location.hash.slice(1) || "panel");
+    sekmeAc(BEN.parolaDegismeli ? "hesap" : (location.hash.slice(1) || "panel"));
     yukle(await api("/api/durum"));
   } catch (e) { bildir(false, "Sunucuya ulaşılamadı."); }
 })();

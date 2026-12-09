@@ -11,7 +11,7 @@
 Gereken:     lean klasöründe `lake build` ve `lake exe fistik site ../web/uygulama ../site`
 İlk çalıştırmada veri/kullanicilar.json demo kullanıcılarla oluşturulur (README'ye bakın).
 """
-import hashlib, hmac, json, os, secrets, subprocess, sys, time, threading
+import hashlib, hmac, json, os, re, secrets, subprocess, sys, time, threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,11 +19,13 @@ SITE = os.path.join(KOK, "site")
 VERI = os.environ.get("FISTIK_VERI", os.path.join(KOK, "veri"))
 GUNLUK = os.path.join(VERI, "olaylar.txt")
 KULLANICILAR = os.path.join(VERI, "kullanicilar.json")
+OTURUM_DOSYASI = os.path.join(VERI, "oturumlar.json")
 ORNEK = os.path.join(KOK, "ornek", "olaylar.txt")
 LEAN_EXE = os.path.join(KOK, "lean", ".lake", "build", "bin", "fistik.exe" if os.name == "nt" else "fistik")
 
 TUR = 200_000                 # PBKDF2 tur sayısı
 OTURUM_SURESI = 8 * 3600      # 8 saat (bir vardiya)
+HATIRLA_SURESI = 30 * 24 * 3600   # "Beni hatırla": 30 gün
 AZAMI_HATA = 5                # art arda yanlış parola
 KILIT_SURESI = 5 * 60         # 5 dakika kilit
 
@@ -36,7 +38,7 @@ DEMO = [  # kullanıcı adı, ad, rol, parola  (yalnızca ilk kurulum için; de�
 ]
 
 KILIT = threading.Lock()
-OTURUMLAR = {}   # jeton -> (kullanıcı adı, bitiş zamanı)
+OTURUMLAR = {}   # jeton ÖZETİ -> (kullanıcı adı, bitiş zamanı); jetonun kendisi saklanmaz
 HATALAR = {}     # kullanıcı adı -> (hata sayısı, kilit bitişi)
 
 
@@ -58,6 +60,55 @@ def kullanicilari_oku():
             json.dump(k, f, ensure_ascii=False, indent=2)
     with open(KULLANICILAR, encoding="utf-8") as f:
         return json.load(f)
+
+
+def kullanicilari_yaz(k):
+    """Önce geçici dosyaya yazar, sonra yer değiştirir: yarıda kalan yazma dosyayı bozmaz."""
+    gecici = KULLANICILAR + ".gecici"
+    with open(gecici, "w", encoding="utf-8") as f:
+        json.dump(k, f, ensure_ascii=False, indent=2)
+    os.replace(gecici, KULLANICILAR)
+
+
+def parola_kurali(parola, kullanici, eski=None):
+    """Şifre kuralı. Uygunsa None, değilse sebebi döndürür."""
+    if len(parola) < 10:
+        return "Şifre en az 10 karakter olmalı."
+    if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]", parola) or not re.search(r"[0-9]", parola):
+        return "Şifrede en az bir harf ve bir rakam olmalı."
+    if kullanici.lower() in parola.lower():
+        return "Şifre kullanıcı adını içeremez."
+    if eski is not None and parola == eski:
+        return "Yeni şifre eskisiyle aynı olamaz."
+    return None
+
+
+def jeton_ozeti(j):
+    return hashlib.sha256(j.encode("utf-8")).hexdigest()
+
+
+def oturumlari_kaydet():
+    """KILIT tutulurken çağrılır. Sunucu yeniden başlasa da "beni hatırla" oturumları sürer.
+    Dosyada jetonlar değil, özetleri durur: dosyayı okuyan biri oturum çalamaz."""
+    simdi = time.time()
+    gecici = OTURUM_DOSYASI + ".gecici"
+    with open(gecici, "w", encoding="utf-8") as f:
+        json.dump({h: list(o) for h, o in OTURUMLAR.items() if o[1] > simdi}, f)
+    os.replace(gecici, OTURUM_DOSYASI)
+
+
+def oturumlari_yukle():
+    if os.path.exists(OTURUM_DOSYASI):
+        with open(OTURUM_DOSYASI, encoding="utf-8") as f:
+            OTURUMLAR.update({h: (o[0], o[1]) for h, o in json.load(f).items() if o[1] > time.time()})
+
+
+def oturumlari_kapat(kullanici, haric=None):
+    haric_ozet = jeton_ozeti(haric) if haric else None
+    with KILIT:
+        for h in [h for h, o in OTURUMLAR.items() if o[0] == kullanici and h != haric_ozet]:
+            OTURUMLAR.pop(h, None)
+        oturumlari_kaydet()
 
 
 def parola_dogru(kayit, parola):
@@ -130,9 +181,12 @@ class Kurye(SimpleHTTPRequestHandler):
         """Geçerli oturum varsa kullanıcı kaydını döndürür, yoksa None."""
         j = self.jeton()
         with KILIT:
-            o = OTURUMLAR.get(j) if j else None
+            h = jeton_ozeti(j) if j else None
+            o = OTURUMLAR.get(h) if h else None
             if not o or o[1] < time.time():
-                OTURUMLAR.pop(j, None)
+                if h in OTURUMLAR:
+                    OTURUMLAR.pop(h, None)
+                    oturumlari_kaydet()
                 return None
         k = kullanicilari_oku().get(o[0])
         return dict(k, kullanici=o[0]) if k else None
@@ -157,7 +211,20 @@ class Kurye(SimpleHTTPRequestHandler):
             if yol == "/api/ben":
                 r = roller().get(k["rol"], {"ad": k["rol"], "izinler": []})
                 return self.json_gonder({"kullanici": k["kullanici"], "ad": k["ad"], "rol": k["rol"],
-                                         "rolAd": r["ad"], "izinler": r["izinler"]})
+                                         "rolAd": r["ad"], "izinler": r["izinler"],
+                                         "parolaDegismeli": bool(k.get("degistirmeli"))})
+            if yol == "/api/kullanicilar":
+                if k["rol"] != "yonetici":
+                    return self.json_gonder({"mesaj": "Bu ekran yalnızca yöneticiye açık."}, 403)
+                simdi = time.time()
+                with KILIT:
+                    kilitli = {u for u, (_, b) in HATALAR.items() if b > simdi}
+                liste = [{"kullanici": u, "ad": v["ad"], "rol": v["rol"],
+                          "rolAd": roller().get(v["rol"], {}).get("ad", v["rol"]),
+                          "degistirmeli": bool(v.get("degistirmeli")), "kilitli": u in kilitli}
+                         for u, v in sorted(kullanicilari_oku().items())]
+                return self.json_gonder({"kullanicilar": liste,
+                                         "roller": [{"kod": r, "ad": v["ad"]} for r, v in roller().items()]})
             if yol == "/api/durum":
                 g = gunluk_oku()
                 return self.json_gonder({"gunluk": g, **lean(g)})
@@ -176,13 +243,26 @@ class Kurye(SimpleHTTPRequestHandler):
             return self.giris(govde)
         if yol == "/api/cikis":
             with KILIT:
-                OTURUMLAR.pop(self.jeton(), None)
+                j = self.jeton()
+                if j:
+                    OTURUMLAR.pop(jeton_ozeti(j), None)
+                    oturumlari_kaydet()
             return self.json_gonder({"tamam": True}, cerez="oturum=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")
 
         k = self.oturum()
         if not k:
             return self.json_gonder({"tamam": False, "mesaj": "Oturum açın."}, 401)
         os.makedirs(VERI, exist_ok=True)
+
+        if yol == "/api/parola":
+            return self.parola_degistir(k, govde)
+        if yol in ("/api/kullanici-ekle", "/api/parola-sifirla"):
+            if k["rol"] != "yonetici":
+                return self.json_gonder({"tamam": False, "mesaj": "Bu işlem yalnızca yöneticiye açık."}, 403)
+            return self.kullanici_ekle(govde) if yol == "/api/kullanici-ekle" else self.parola_sifirla(govde)
+        # Yöneticinin verdiği geçici şifreyle giren kişi önce kendi şifresini belirler.
+        if k.get("degistirmeli"):
+            return self.json_gonder({"tamam": False, "mesaj": "Önce şifrenizi değiştirin."}, 403)
 
         if yol == "/api/olay":
             satir = str(govde.get("satir", "")).replace("\n", " ").replace("\r", " ").strip()
@@ -219,6 +299,62 @@ class Kurye(SimpleHTTPRequestHandler):
             return self.json_gonder({"tamam": True, "mesaj": "Günlük sıfırlandı.", "gunluk": [], **lean([])})
         self.send_error(404)
 
+    def parola_degistir(self, k, govde):
+        eski, yeni = str(govde.get("eski", "")), str(govde.get("yeni", ""))
+        tum = kullanicilari_oku()
+        if not parola_dogru(tum[k["kullanici"]], eski):
+            return self.json_gonder({"tamam": False, "mesaj": "Mevcut şifre hatalı."}, 400)
+        sorun = parola_kurali(yeni, k["kullanici"], eski)
+        if sorun:
+            return self.json_gonder({"tamam": False, "mesaj": sorun}, 400)
+        with KILIT:
+            tum = kullanicilari_oku()
+            tum[k["kullanici"]] = dict(kullanici_olustur(k["ad"], k["rol"], yeni), degistirmeli=False)
+            kullanicilari_yaz(tum)
+        oturumlari_kapat(k["kullanici"], haric=self.jeton())   # başka cihazdaki oturumlar kapanır
+        return self.json_gonder({"tamam": True, "mesaj": "Şifreniz değiştirildi."})
+
+    def kullanici_ekle(self, govde):
+        kullanici = str(govde.get("kullanici", "")).strip().lower()
+        ad = str(govde.get("ad", "")).strip()
+        rol = str(govde.get("rol", ""))
+        parola = str(govde.get("parola", ""))
+        if not re.fullmatch(r"[a-z0-9._-]{3,20}", kullanici):
+            return self.json_gonder({"tamam": False, "mesaj": "Kullanıcı adı 3-20 karakter olmalı: küçük harf, rakam, nokta, tire."}, 400)
+        if not ad:
+            return self.json_gonder({"tamam": False, "mesaj": "Ad soyad yazın."}, 400)
+        if rol not in roller():
+            return self.json_gonder({"tamam": False, "mesaj": "Tanımsız rol."}, 400)
+        sorun = parola_kurali(parola, kullanici)
+        if sorun:
+            return self.json_gonder({"tamam": False, "mesaj": sorun}, 400)
+        with KILIT:
+            tum = kullanicilari_oku()
+            if kullanici in tum:
+                return self.json_gonder({"tamam": False, "mesaj": "Bu kullanıcı adı zaten var."}, 409)
+            tum[kullanici] = dict(kullanici_olustur(ad, rol, parola), degistirmeli=True)
+            kullanicilari_yaz(tum)
+        return self.json_gonder({"tamam": True, "mesaj": f"{ad} eklendi. İlk girişte kendi şifresini belirleyecek."})
+
+    def parola_sifirla(self, govde):
+        kullanici = str(govde.get("kullanici", "")).strip().lower()
+        yeni = str(govde.get("yeni", ""))
+        with KILIT:
+            tum = kullanicilari_oku()
+        if kullanici not in tum:
+            return self.json_gonder({"tamam": False, "mesaj": "Kullanıcı bulunamadı."}, 404)
+        sorun = parola_kurali(yeni, kullanici)
+        if sorun:
+            return self.json_gonder({"tamam": False, "mesaj": sorun}, 400)
+        with KILIT:
+            tum = kullanicilari_oku()
+            v = tum[kullanici]
+            tum[kullanici] = dict(kullanici_olustur(v["ad"], v["rol"], yeni), degistirmeli=True)
+            kullanicilari_yaz(tum)
+            HATALAR.pop(kullanici, None)          # kilit de açılır
+        oturumlari_kapat(kullanici)               # açık oturumları kapanır
+        return self.json_gonder({"tamam": True, "mesaj": f"{v['ad']} için geçici şifre verildi. İlk girişte değiştirecek."})
+
     def giris(self, govde):
         kullanici = str(govde.get("kullanici", "")).strip().lower()
         parola = str(govde.get("parola", ""))
@@ -239,15 +375,21 @@ class Kurye(SimpleHTTPRequestHandler):
         j = secrets.token_urlsafe(32)
         with KILIT:
             HATALAR.pop(kullanici, None)
-            OTURUMLAR[j] = (kullanici, simdi + OTURUM_SURESI)
-        cerez = f"oturum={j}; Path=/; HttpOnly; SameSite=Strict; Max-Age={OTURUM_SURESI}"
-        return self.json_gonder({"tamam": True, "ad": kayit["ad"], "rol": kayit["rol"]}, cerez=cerez)
+            sure = HATIRLA_SURESI if govde.get("hatirla") else OTURUM_SURESI
+            OTURUMLAR[jeton_ozeti(j)] = (kullanici, simdi + sure)
+            oturumlari_kaydet()
+        cerez = f"oturum={j}; Path=/; HttpOnly; SameSite=Strict"
+        if govde.get("hatirla"):
+            cerez += f"; Max-Age={HATIRLA_SURESI}"   # yoksa tarayıcı kapanınca çerez silinir
+        return self.json_gonder({"tamam": True, "ad": kayit["ad"], "rol": kayit["rol"],
+                                 "parolaDegismeli": bool(kayit.get("degistirmeli"))}, cerez=cerez)
 
 
 if __name__ == "__main__":
     if not os.path.exists(LEAN_EXE):
         sys.exit("Önce derleyin: cd lean && lake build")
     kullanicilari_oku()
+    oturumlari_yukle()
     port = int(os.environ.get("PORT", "8080"))
     print(f"Uygulama: http://localhost:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), Kurye).serve_forever()
