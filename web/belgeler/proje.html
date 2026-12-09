@@ -6,9 +6,9 @@
 derlenen, belirlenimci ve kuralları teorem olarak kanıtlayabilen bir dil.</p>
 <div class="sayilar">
 <div class="sayi"><a href="konular.html"><b>8</b><span>konu, her biri ayrı kurallı</span></a></div>
-<div class="sayi"><a href="sonuclar.html"><b>24</b><span>Given-When-Then kabul testi</span></a></div>
-<div class="sayi"><a href="kanitlar.html"><b>5</b><span>Lean'de kanıtlı değişmez</span></a></div>
-<div class="sayi"><a href="belirsizlik.html"><b>22</b><span>kayıtlı belirsizlik</span></a></div>
+<div class="sayi"><a href="sonuclar.html"><b>34</b><span>Given-When-Then kabul testi</span></a></div>
+<div class="sayi"><a href="kanitlar.html"><b>12</b><span>Lean'de kanıtlı değişmez</span></a></div>
+<div class="sayi"><a href="belirsizlik.html"><b>30</b><span>kayıtlı belirsizlik</span></a></div>
 </div>
 </section>
 <h2>Sistem nasıl çalışıyor?</h2>
@@ -46,10 +46,11 @@ Bu yüzden <b>aynı olay listesi her çalıştırmada aynı sonucu verir</b> (be
 <h2>Çalıştırma</h2>
 <pre>cd lean
 lake build                                  # derler ve bütün kanıtları kontrol eder
-lake exe fistik test                        # 24 kabul testi
-lake exe fistik site ../web/icerik ../site  # siteyi üretir
+lake exe fistik test                        # 34 kabul + 10 yetki testi
+lake exe fistik site ../web/uygulama ../site  # uygulama dosyalarını hazırlar
 cd ..
-python3 web/sunucu.py                       # http://localhost:8080 : alım masası</pre>
+python3 web/sunucu.py                       # http://localhost:8080
+python3 web/test_sunucu.py                  # 36 sunucu güvenlik testi</pre>
 <p>Alım masasındaki her işlem bir olay satırı olarak Lean programına gider (<code>fistik json</code>).
 Lean olay günlüğünü baştan oynatır ve yeni durumu döndürür; reddedilen işlem günlüğe yazılmaz.
 Sunucu yalnızca isteği taşır, hiçbir kuralı bilmez.</p>

@@ -46,3 +46,8 @@ hangi <b>değişmez</b> hep doğru kalır, hangi belirsizlikler var ve hangi tes
 <p><b>Ne yapar:</b> Günlük özet (teslimat sayısı, kantar neti, kabul edilen, brüt, kesinti, net), üretici hesapları, depo stoku.</p>
 <p><b>Kural:</b> Raporlar durumu okur, değiştirmez. Sayı ve kantar neti iptal hariç; tutarlar yalnız fiyatlananlardan.</p>
 <p><span class="etiket">B-20</span><span class="etiket">B-09</span> · Testler: T23, T24 · Lean: <code>gunlukOzet</code> · Canlı örnek: <a href="senaryo.html">Örnek gün</a></p></div>
+
+<div class="kart" id="satis"><h2>Ek: Toptan satış</h2>
+<p><b>Ne yapar:</b> Toptancı ve kuruyemişçiye depodan satış: müşteri kaydı, günlük satış fiyatı, sipariş, sevk ve fatura, tahsilat.</p>
+<p><b>Kural:</b> Fiyat siparişte kilitlenir; stok sevkte düşer; açık hesap kredi limitini aşamaz; tahsilat borçtan fazla olamaz (tipte kanıt).</p>
+<p><span class="etiket">B-19</span><span class="etiket">B-23</span><span class="etiket">B-24</span><span class="etiket">B-25</span><span class="etiket">B-26</span><span class="etiket">B-27</span> · Testler: T25–T34 · Lean: <code>siparisAl</code>, <code>sevkEt</code>, <code>Cari.tahsilEt</code>, D6–D9</p></div>
