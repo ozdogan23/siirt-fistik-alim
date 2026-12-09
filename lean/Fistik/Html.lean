@@ -12,7 +12,7 @@ def esc (s : String) : String :=
     | '<' => "&lt;" | '>' => "&gt;" | '&' => "&amp;" | '"' => "&quot;" | c => c.toString)) ""
 
 def menu : List (String × String) := [
-  ("index.html", "Alım masası"), ("proje.html", "Proje"), ("konular.html", "8 konu"), ("kapsam.html", "Kapsam"),
+  ("proje.html", "Proje"), ("konular.html", "8 konu"), ("kapsam.html", "Kapsam"),
   ("durum-makinesi.html", "Durum makinesi"), ("belirsizlik.html", "Belirsizlik kaydı"),
   ("sonuclar.html", "Kabul testleri"), ("senaryo.html", "Örnek gün"),
   ("kanitlar.html", "Kanıtlar") ]
@@ -27,7 +27,7 @@ def sayfa (dosya baslik govde : String) : String :=
   "<link rel=\"stylesheet\" href=\"stil.css\">\n</head>\n<body>\n" ++
   "<header><div class=\"logo\">Siirt Fıstığı Alım ve Üretici Ödeme Sistemi</div>" ++
   s!"<nav>{nav}</nav></header>\n<main>\n<h1>{esc baslik}</h1>\n{govde}\n</main>\n" ++
-  "<footer>BMH-405 Yazılım Mühendisliği · Bu sayfa Lean 4 çekirdeğinden üretildi.</footer>\n" ++
+  "<footer>Proje belgesi · Bu sayfa Lean 4 çekirdeğinden üretildi.</footer>\n" ++
   "</body>\n</html>\n"
 
 def satir (hucreler : List String) : String :=

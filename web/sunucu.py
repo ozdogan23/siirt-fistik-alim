@@ -4,7 +4,7 @@ Bütün iş kuralları Lean çekirdeğindedir. Durum saklanmaz; olay günlüğü
 her istekte Lean'e baştan oynatılır: aynı günlük her zaman aynı durumu verir.
 
 Çalıştırma:  python3 web/sunucu.py      ->  http://localhost:8080
-Gereken:     lean klasöründe `lake build` ve `lake exe fistik site ../web/icerik ../site`
+Gereken:     lean klasöründe `lake build` ve `lake exe fistik site ../web/uygulama ../site`
 """
 import json, os, subprocess, sys
 from http.server import HTTPServer, SimpleHTTPRequestHandler

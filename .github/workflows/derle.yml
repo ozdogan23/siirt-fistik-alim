@@ -18,14 +18,24 @@ jobs:
       - name: Örnek sezonu Lean'den geçir
         working-directory: lean
         run: lake exe fistik calistir < ../ornek/olaylar.txt
-      - name: Siteyi iki kez üret ve aynı olduğunu göster (belirlenimcilik)
+      - name: Belgeleri iki kez üret ve aynı olduğunu göster (belirlenimcilik)
         working-directory: lean
         run: |
-          lake exe fistik site ../web/icerik ../site
-          lake exe fistik site ../web/icerik ../site2
-          diff -r ../site ../site2 && echo "İki üretim bayt bayt aynı."
-          sha256sum ../site/*
+          lake exe fistik belgeler ../web/belgeler ../belgeler
+          lake exe fistik belgeler ../web/belgeler ../belgeler2
+          diff -r ../belgeler ../belgeler2 && echo "İki üretim bayt bayt aynı."
+          sha256sum ../belgeler/*
+      - name: Web uygulamasını hazırla ve örnek sezonu JSON olarak oynat
+        working-directory: lean
+        run: |
+          lake exe fistik site ../web/uygulama ../site
+          lake exe fistik json < ../ornek/olaylar.txt > ../site/ornek-durum.json
+          head -c 600 ../site/ornek-durum.json
       - uses: actions/upload-artifact@v4
         with:
           name: site
           path: site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: belgeler
+          path: belgeler

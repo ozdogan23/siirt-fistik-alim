@@ -1,6 +1,6 @@
 # Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
 
-BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı; web sitesi aynı Lean programından üretilir.
+BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı; web uygulaması her istekte aynı Lean programını çalıştırır.
 
 ## Klasörler
 
@@ -12,11 +12,11 @@ BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı;
 | `lean/Fistik/Rapor.lean` | Günlük özet, para/ağırlık biçimleri, hata mesajları |
 | `lean/Fistik/Testler.lean` | 24 Given-When-Then kabul testi (8 konu) |
 | `lean/Fistik/Kanitlar.lean` | 5 değişmezin Lean kanıtı |
-| `lean/Fistik/Html.lean` | Site üretimi (test sonuçları ve örnek gün sayfası koddan hesaplanır) |
-| `lean/Main.lean` | Komut satırı: `test`, `site`, `calistir` |
-| `web/icerik/` | Spesifikasyon sayfaları: kapsam, durum makinesi, belirsizlik kaydı, kanıtlar |
+| `lean/Fistik/Html.lean` | Belge üretimi (test sonuçları ve örnek gün sayfası koddan hesaplanır) |
+| `lean/Main.lean` | Komut satırı: `test`, `site`, `belgeler`, `calistir`, `json` |
+| `web/uygulama/` | Web uygulaması: panel, üretici, kantar, kalite, fiyat, kasa, depo, rapor ekranları |
+| `web/belgeler/` | Proje belgeleri (siteden ayrı): kapsam, durum makinesi, belirsizlik kaydı, kanıtlar |
 | `ornek/olaylar.txt` | Örnek sezon (4 üretici, 3 gün) |
-| `web/icerik/index.html`, `uygulama.js` | Alım masası: çalışan uygulama ekranı |
 | `web/sunucu.py` | İnce HTTP kuryesi: istekleri `fistik json`'a iletir, kural içermez |
 | `veri/olaylar.txt` | Uygulamanın olay günlüğü (çalışınca oluşur) |
 
@@ -28,7 +28,8 @@ Lean kurulumu: https://lean-lang.org/install (VS Code eklentisi elan'ı kurar).
 cd lean
 lake build                                  # derler, bütün kanıtları kontrol eder
 lake exe fistik test                        # kabul testleri; biri kalırsa çıkış kodu 1
-lake exe fistik site ../web/icerik ../site  # siteyi ../site klasörüne üretir
+lake exe fistik site ../web/uygulama ../site        # uygulamayı ../site klasörüne hazırlar
+lake exe fistik belgeler ../web/belgeler ../belgeler # proje belgeleri
 lake exe fistik calistir < ../ornek/olaylar.txt
 lake exe fistik json < ../ornek/olaylar.txt    # uygulamanın kullandığı JSON çıktısı
 ```
@@ -40,14 +41,18 @@ cd ..
 python3 web/sunucu.py     # http://localhost:8080
 ```
 
-Alım masasında "Örnek verileri yükle" düğmesi örnek sezonu yükler.
+Sol menüdeki "Örnek verileri yükle" düğmesi örnek sezonu yükler.
 
 ## Belirlenimcilik nasıl gösterilir?
 
 ```
-lake exe fistik site ../web/icerik ../site
-lake exe fistik site ../web/icerik ../site2
-diff -r ../site ../site2      # fark yok
+lake exe fistik belgeler ../web/belgeler ../belgeler
+lake exe fistik belgeler ../web/belgeler ../belgeler2
+diff -r ../belgeler ../belgeler2   # fark yok
+# aynı olay günlüğü her zaman aynı JSON durumunu verir:
+lake exe fistik json < ../ornek/olaylar.txt > a.json
+lake exe fistik json < ../ornek/olaylar.txt > b.json
+cmp a.json b.json
 ```
 
 ## Olay satırı biçimi (`calistir`)

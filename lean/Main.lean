@@ -1,7 +1,8 @@
 /-
   Komut satırı:
     fistik test              -> kabul testlerini çalıştırır (biri kalırsa çıkış kodu 1)
-    fistik site <icerik> <cikti>  -> web sitesini üretir
+    fistik site <uygulama> <cikti> -> web uygulamasını hazırlar
+    fistik belgeler <kaynak> <cikti> -> proje belgelerini üretir
     fistik calistir < olaylar.txt -> olayları satır satır işler
     fistik json < olaylar.txt     -> olay günlüğünü oynatır, durumu JSON yazar (web uygulaması)
 -/
@@ -51,18 +52,25 @@ def baslikAyir (metin : String) : String × String :=
     else ("", metin)
   | [] => ("", metin)
 
-def siteUret (icerik cikti : System.FilePath) : IO Unit := do
+/-- Ürün (web uygulaması): arayüz dosyalarını olduğu gibi kopyalar. -/
+def siteUret (uygulama cikti : System.FilePath) : IO Unit := do
   IO.FS.createDirAll cikti
-  let dosyalar := ["index.html", "proje.html", "konular.html", "kapsam.html", "durum-makinesi.html",
+  for f in ["index.html", "stil.css", "uygulama.js"] do
+    IO.FS.writeFile (cikti / f) (← IO.FS.readFile (uygulama / f))
+  IO.println s!"Uygulama dosyaları hazır: {cikti}"
+
+/-- Proje belgeleri (siteden ayrı): sayfaları sarar, test ve örnek gün sayfalarını Lean'den üretir. -/
+def belgelerUret (kaynak cikti : System.FilePath) : IO Unit := do
+  IO.FS.createDirAll cikti
+  let dosyalar := ["proje.html", "konular.html", "kapsam.html", "durum-makinesi.html",
                    "belirsizlik.html", "kanitlar.html"]
   for f in dosyalar do
-    let (baslik, govde) := baslikAyir (← IO.FS.readFile (icerik / f))
+    let (baslik, govde) := baslikAyir (← IO.FS.readFile (kaynak / f))
     IO.FS.writeFile (cikti / f) (sayfa f baslik govde)
-  IO.FS.writeFile (cikti / "stil.css") (← IO.FS.readFile (icerik / "stil.css"))
-  IO.FS.writeFile (cikti / "uygulama.js") (← IO.FS.readFile (icerik / "uygulama.js"))
+  IO.FS.writeFile (cikti / "stil.css") (← IO.FS.readFile (kaynak / "stil.css"))
   IO.FS.writeFile (cikti / "sonuclar.html") sonuclarSayfasi
   IO.FS.writeFile (cikti / "senaryo.html") senaryoSayfasi
-  IO.println s!"Site üretildi: {cikti}"
+  IO.println s!"Belgeler üretildi: {cikti}"
 
 def main (args : List String) : IO UInt32 := do
   match args with
@@ -74,8 +82,11 @@ def main (args : List String) : IO UInt32 := do
     let kalan := (rs.filter (fun r => !r.gecti)).length
     IO.println s!"{rs.length - kalan}/{rs.length} test geçti."
     return (if kalan == 0 then 0 else 1)
-  | ["site", icerik, cikti] =>
-    siteUret icerik cikti
+  | ["site", uygulama, cikti] =>
+    siteUret uygulama cikti
+    return 0
+  | ["belgeler", kaynak, cikti] =>
+    belgelerUret kaynak cikti
     return 0
   | ["json"] =>
     let satirlar ← satirlariOku (← IO.getStdin) #[]
@@ -86,5 +97,5 @@ def main (args : List String) : IO UInt32 := do
     hesapOzeti d
     return 0
   | _ =>
-    IO.println "Kullanım: fistik test | fistik site <icerik> <cikti> | fistik calistir < olaylar.txt | fistik json < olaylar.txt"
+    IO.println "Kullanım: fistik test | fistik site <uygulama> <cikti> | fistik belgeler <kaynak> <cikti> | fistik calistir < olaylar.txt | fistik json < olaylar.txt"
     return 2
