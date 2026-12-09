@@ -55,7 +55,8 @@ def baslikAyir (metin : String) : String × String :=
 /-- Ürün (web uygulaması): arayüz dosyalarını olduğu gibi kopyalar. -/
 def siteUret (uygulama cikti : System.FilePath) : IO Unit := do
   IO.FS.createDirAll cikti
-  for f in ["index.html", "anasayfa.css", "anasayfa.js", "panel.html", "stil.css", "uygulama.js"] do
+  for f in ["index.html", "anasayfa.css", "anasayfa.js", "panel.html", "stil.css", "uygulama.js",
+            "giris.html", "giris.js"] do
     IO.FS.writeFile (cikti / f) (← IO.FS.readFile (uygulama / f))
   IO.println s!"Uygulama dosyaları hazır: {cikti}"
 
@@ -80,8 +81,15 @@ def main (args : List String) : IO UInt32 := do
       let etiket := if r.gecti then "GEÇTİ" else "KALDI"
       IO.println s!"{etiket} {r.test.kod} [{r.test.konu}] {r.aciklama}"
     let kalan := (rs.filter (fun r => !r.gecti)).length
-    IO.println s!"{rs.length - kalan}/{rs.length} test geçti."
-    return (if kalan == 0 then 0 else 1)
+    IO.println s!"{rs.length - kalan}/{rs.length} kabul testi geçti."
+    let ys := yetkiTestleri
+    for y in ys do
+      let etiket := if yetkiTestiGecti y then "GEÇTİ" else "KALDI"
+      let beklenen := if y.izinBeklenir then "izin verilir" else "reddedilir"
+      IO.println s!"{etiket} {y.kod} [Yetki] {y.rol}: '{y.satir}' {beklenen}"
+    let ykalan := (ys.filter (fun y => !yetkiTestiGecti y)).length
+    IO.println s!"{ys.length - ykalan}/{ys.length} yetki testi geçti."
+    return (if kalan == 0 && ykalan == 0 then 0 else 1)
   | ["site", uygulama, cikti] =>
     siteUret uygulama cikti
     return 0
@@ -91,6 +99,17 @@ def main (args : List String) : IO UInt32 := do
   | ["json"] =>
     let satirlar ← satirlariOku (← IO.getStdin) #[]
     IO.println (jsonCalistir satirlar.toList)
+    return 0
+  | ["vitrin"] =>
+    let satirlar ← satirlariOku (← IO.getStdin) #[]
+    IO.println (vitrinCalistir satirlar.toList)
+    return 0
+  | ["yetki", rol] =>
+    let satir ← (← IO.getStdin).getLine
+    IO.println (yetkiJson rol satir)
+    return 0
+  | ["roller"] =>
+    IO.println rollerJson
     return 0
   | ["calistir"] =>
     let d ← dongu (← IO.getStdin) {} 1

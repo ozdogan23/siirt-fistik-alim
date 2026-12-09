@@ -132,19 +132,61 @@ def durumJson (d : Durum) : String :=
                       ("kdvBinde", toString d.ayarlar.kdvBinde), ("musteriKrediLimiti", toString d.ayarlar.musteriKrediLimiti)])
   ]
 
+/-- Günlük satırı "@kullanici olay..." biçiminde olabilir: kimin yaptığı kaydedilir,
+    kural tarafı yalnızca olaya bakar. -/
+def kimAyir (s : String) : String × String :=
+  if s.startsWith "@" then
+    match s.splitOn " " with
+    | k :: kalan => ((k.drop 1), " ".intercalate kalan)
+    | [] => ("", s)
+  else ("", s)
+
+/-- Ana sayfa için yalnızca kamuya açık bilgiler: isim, kimlik, hesap yok. -/
+def vitrinJson (d : Durum) : String :=
+  let kabul := d.teslimatlar.foldl (fun a t => match t.durum with
+    | .fiyatlandi f => a + f.kabulGram | _ => a) 0
+  let fiyatlanan := (d.teslimatlar.filter (fun t => match t.durum with
+    | .fiyatlandi _ => true | _ => false)).length
+  let hakedis := d.hesaplar.foldl (fun a h => a + h.hakedis) 0
+  let cikan := d.odemeler.foldl (fun a o => a + o.tutar) 0
+  let fiyatJ := fun (g : Gun) (s : Sinif) (k : Kurus) =>
+    jobj [("gun", toString g), ("sinif", toString s.no), ("kurusKg", toString k)]
+  jobj [
+    ("fiyatlar", jarr (d.fiyatlar.map fun f => fiyatJ f.gun f.sinif f.kurusKg)),
+    ("satisFiyatlari", jarr (d.satisFiyatlari.map fun f => fiyatJ f.gun f.sinif f.kurusKg)),
+    ("stok", jobj [("1", toString d.stok.birinci), ("2", toString d.stok.ikinci), ("3", toString d.stok.ucuncu)]),
+    ("ureticiSayisi", toString d.ureticiler.length), ("musteriSayisi", toString d.musteriler.length),
+    ("kabulGram", toString kabul), ("teslimatSayisi", toString fiyatlanan),
+    ("hakedis", toString hakedis), ("cikan", toString cikan),
+    ("gunler", jarr ((gunler d).map toString)),
+    ("ayarlar", jobj [("stopajBinde", toString d.ayarlar.stopajBinde), ("borsaBinde", toString d.ayarlar.borsaBinde),
+                      ("bagkurBinde", toString d.ayarlar.bagkurBinde), ("acikAvansLimiti", toString d.ayarlar.acikAvansLimiti)])
+  ]
+
 /-- Olay günlüğünü baştan oynatır. Reddedilen satır durumu değiştirmez. -/
 def jsonCalistir (satirlar : List String) : String :=
   let sonuc := satirlar.foldl (fun (acc : Durum × List String) ham =>
     let (d, liste) := acc
-    let s := ham.trim
+    let (kim, s) := kimAyir ham.trim
     if s.isEmpty || s.startsWith "#" then acc
     else match satirOku s with
-      | none => (d, liste ++ [jobj [("satir", jstr s), ("tamam", "false"), ("mesaj", jstr "Satır anlaşılmadı.")]])
+      | none => (d, liste ++ [jobj [("satir", jstr s), ("kim", jstr kim), ("tamam", "false"), ("mesaj", jstr "Satır anlaşılmadı.")]])
       | some o =>
         match adim d o with
-        | .ok d' => (d', liste ++ [jobj [("satir", jstr s), ("tamam", "true"), ("mesaj", jstr o.aciklama)]])
-        | .error e => (d, liste ++ [jobj [("satir", jstr s), ("tamam", "false"), ("mesaj", jstr e.mesaj)]]))
+        | .ok d' => (d', liste ++ [jobj [("satir", jstr s), ("kim", jstr kim), ("tamam", "true"), ("mesaj", jstr o.aciklama)]])
+        | .error e => (d, liste ++ [jobj [("satir", jstr s), ("kim", jstr kim), ("tamam", "false"), ("mesaj", jstr e.mesaj)]]))
     (({} : Durum), ([] : List String))
   jobj [("sonuclar", jarr sonuc.2), ("durum", durumJson sonuc.1)]
+
+/-- Günlüğü oynatır, yalnızca kamuya açık vitrin bilgisini yazar. -/
+def vitrinCalistir (satirlar : List String) : String :=
+  let d := satirlar.foldl (fun (d : Durum) ham =>
+    let (_, s) := kimAyir ham.trim
+    match satirOku s with
+    | some o => match adim d o with
+      | .ok d' => d'
+      | .error _ => d
+    | none => d) {}
+  vitrinJson d
 
 end Fistik

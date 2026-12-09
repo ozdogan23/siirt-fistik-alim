@@ -182,3 +182,12 @@ code { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fon
 .yesil { color:#3c7a1a; font-weight:700; }
 #p-satis .iki-kolon { grid-template-columns:minmax(280px,340px) 1fr; }
 #t-siparis td, #t-fatura td { white-space:nowrap; }
+
+.kullanici-kart { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.07); border-radius:12px; padding:10px 10px 10px 12px; margin-bottom:6px; }
+.kullanici-kart b { display:block; color:#fff; font-size:.9rem; line-height:1.2; }
+.kullanici-kart span#kullanici-rol { display:block; font-size:.75rem; color:#a9c08f; }
+.avatar.buyuk { width:34px; height:34px; margin:0; background:#a9d27a; color:#1f3314; flex:none; display:inline-grid; place-items:center; }
+.cikis { margin-left:auto; background:none; border:none; color:#cfdcc0; cursor:pointer; padding:6px; border-radius:8px; }
+.cikis:hover { background:rgba(255,255,255,.1); color:#fff; }
+.cikis svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+[hidden] { display:none !important; }

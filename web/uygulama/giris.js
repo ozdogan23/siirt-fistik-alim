@@ -1,0 +1,33 @@
+// Giriş ekranı: kullanıcı adı ve parolayı sunucuya gönderir. Parola tarayıcıda saklanmaz.
+"use strict";
+
+const form = document.getElementById("giris-form");
+const hata = document.getElementById("giris-hata");
+
+document.getElementById("parola-goster").addEventListener("click", e => {
+  const p = form.elements.parola;
+  p.type = p.type === "password" ? "text" : "password";
+  e.target.textContent = p.type === "password" ? "Göster" : "Gizle";
+});
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  hata.textContent = "";
+  const dugme = form.querySelector(".giris-dugme");
+  dugme.disabled = true;
+  try {
+    const r = await fetch("/api/giris", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kullanici: form.elements.kullanici.value, parola: form.elements.parola.value })
+    });
+    const c = await r.json();
+    if (c.tamam) { location.href = "panel.html"; return; }
+    hata.textContent = c.mesaj || "Giriş yapılamadı.";
+    form.elements.parola.value = "";
+    form.elements.parola.focus();
+  } catch (err) {
+    hata.textContent = "Sunucuya ulaşılamadı.";
+  } finally {
+    dugme.disabled = false;
+  }
+});

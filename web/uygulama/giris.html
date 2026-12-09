@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personel girişi · Siirt Fıstık Alım</title>
+<link rel="stylesheet" href="anasayfa.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='17' rx='10' ry='13' fill='%23e9dcc3'/%3E%3Cpath d='M16 6c5 4 6 13 0 22-6-9-5-18 0-22z' fill='%236b9a3a'/%3E%3C/svg%3E">
+</head>
+<body class="giris-sayfa">
+<div class="giris-duzen">
+  <section class="giris-sol">
+    <a class="marka marka-acik" href="index.html">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="21" rx="13" ry="16" fill="#efe2c8"/><path d="M20 7c7 5 8 17 0 28-8-11-7-23 0-28z" fill="#7fb04a"/><path d="M20 9c3 6 3 16 0 24" stroke="#4c7a24" stroke-width="1.5" fill="none"/></svg>
+      <span><b>Siirt Fıstık Alım</b><small>Üretici ve ödeme sistemi</small></span>
+    </a>
+    <div class="giris-tanitim">
+      <h1>Alım merkezi personel girişi</h1>
+      <p>Her personel yalnızca kendi görevinin ekranlarını görür ve yalnızca kendi işlemlerini yapabilir. Yapılan her işlem, yapan kişinin adıyla kayda geçer.</p>
+      <ul class="giris-roller">
+        <li><b>Kantar operatörü</b><span>Üretici kaydı ve tartım</span></li>
+        <li><b>Kalite kontrol</b><span>Sınıflandırma, ret ve iptal</span></li>
+        <li><b>Muhasebe</b><span>Avans, ödeme ve tahsilat</span></li>
+        <li><b>Satış sorumlusu</b><span>Müşteri, sipariş ve sevkiyat</span></li>
+        <li><b>Yönetici</b><span>Fiyat ilanı ve bütün işlemler</span></li>
+      </ul>
+    </div>
+    <a class="giris-geri" href="index.html">← Ana sayfaya dön</a>
+  </section>
+
+  <section class="giris-sag">
+    <form class="giris-kart" id="giris-form" autocomplete="on">
+      <span class="giris-kilit"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
+      <h2>Oturum açın</h2>
+      <p class="giris-alt">Kullanıcı adınız ve parolanızla giriş yapın.</p>
+      <label>Kullanıcı adı
+        <input name="kullanici" autocomplete="username" required autofocus placeholder="ör. kantar">
+      </label>
+      <label>Parola
+        <span class="parola-kutu">
+          <input name="parola" type="password" autocomplete="current-password" required placeholder="••••••••">
+          <button type="button" class="goster" id="parola-goster" aria-label="Parolayı göster">Göster</button>
+        </span>
+      </label>
+      <div class="giris-hata" id="giris-hata" role="alert"></div>
+      <button class="dugme dugme-ana giris-dugme" type="submit">Giriş yap
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="giris-not">Parolalar sunucuda düz metin olarak değil, tuzlanmış özet (PBKDF2) olarak saklanır. Art arda 5 hatalı denemede hesap 5 dakika kilitlenir.</p>
+    </form>
+  </section>
+</div>
+<script src="giris.js"></script>
+</body>
+</html>

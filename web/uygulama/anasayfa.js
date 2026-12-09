@@ -45,24 +45,20 @@ function fiyatlariCiz(fiyatlar) {
 async function yukle() {
   let d;
   try {
-    const r = await fetch("/api/durum");
-    d = (await r.json()).durum;
+    const r = await fetch("/api/vitrin");   // kişisel bilgi içermez
+    d = await r.json();
   } catch (e) {
     document.getElementById("fiyat-kartlari").innerHTML = '<div class="fiyat-kart bos">Sunucuya ulaşılamadı.</div>';
     return;
   }
-  const gunler = d.gunler.map(g => g.gun).concat(d.fiyatlar.map(f => f.gun));
+  const gunler = d.gunler.concat(d.fiyatlar.map(f => f.gun));
   yaz("sezon-gun", gunler.length ? Math.max(...gunler) + ". gün" : "ilk gün");
 
-  const kabul = d.gunler.reduce((a, g) => a + g.kabulGram, 0);
-  const hakedis = d.ureticiler.reduce((a, u) => a + u.hakedis, 0);
-  const cikan = d.odemeler.reduce((a, o) => a + o.tutar, 0);
-  const fiyatlanan = d.teslimatlar.filter(t => t.fiyatlama).length;
-  yaz("s-kabul", kgKisa(kabul));
-  yaz("s-uretici", String(d.ureticiler.length));
-  yaz("s-hakedis", tlKisa(hakedis));
-  yaz("s-odenen", tlKisa(cikan));
-  yaz("yuzen-teslimat", String(fiyatlanan));
+  yaz("s-kabul", kgKisa(d.kabulGram));
+  yaz("s-uretici", String(d.ureticiSayisi));
+  yaz("s-hakedis", tlKisa(d.hakedis));
+  yaz("s-odenen", tlKisa(d.cikan));
+  yaz("yuzen-teslimat", String(d.teslimatSayisi));
 
   const bugun = d.fiyatlar.length ? Math.max(...d.fiyatlar.map(f => f.gun)) : 0;
   const birinci = d.fiyatlar.find(f => f.gun === bugun && f.sinif === 1);
@@ -79,7 +75,7 @@ async function yukle() {
       SINIF_ACIKLAMA[s] + '</small></span><b>' + (f ? tl(f.kurusKg) : "—") + '</b></div>';
   }).join("") : '<div class="toptan-satir"><span>Satış fiyatı henüz ilan edilmedi.</span></div>';
   yaz("toptan-stok", kgKisa(d.stok["1"] + d.stok["2"] + d.stok["3"]));
-  yaz("toptan-musteri", String((d.musteriler || []).length));
+  yaz("toptan-musteri", String(d.musteriSayisi));
 
   const a = d.ayarlar;
   yaz("k-stopaj", oran(a.stopajBinde));

@@ -5,6 +5,22 @@
 let DURUM = null;      // Lean'in son döndürdüğü durum
 let GUNLUK = [];       // olay günlüğü
 let SONUCLAR = [];     // günlükteki her satırın Lean sonucu
+let BEN = null;        // oturumdaki kullanıcı ve rolünün izinleri (Lean'in yetki tablosundan)
+
+// Hangi ekran hangi işlem türlerinden birine izin varsa görünür. Asıl yetki kontrolü
+// sunucuda Lean'dedir; burada yalnızca gereksiz ekranlar gizlenir.
+const SEKME_IZIN = {
+  uretici: ["uretici-kaydet", "askiya-al"], kantar: ["tartim"], kalite: ["kabul", "ret"],
+  fiyat: ["fiyat"], kasa: ["odeme", "avans"], depo: ["depo-cikis", "sevk"],
+  musteri: ["musteri-kaydet"], satis: ["siparis", "sevk"], tahsilat: ["tahsilat"],
+  rapor: ["fiyat", "odeme"], gunluk: ["fiyat"]
+};
+const FORM_IZIN = {
+  uretici: "uretici-kaydet", tartim: "tartim", fiyat: "fiyat", depo: "depo-cikis", musteri: "musteri-kaydet",
+  "satis-fiyat": "satis-fiyat", siparis: "siparis", tahsilat: "tahsilat", kasa: "odeme"
+};
+const izinli = kod => !!BEN && BEN.izinler.includes(kod);
+const sekmeGorunur = ad => ad === "panel" || (SEKME_IZIN[ad] || []).some(izinli);
 
 const $ = (s, k = document) => k.querySelector(s);
 const $$ = (s, k = document) => Array.from(k.querySelectorAll(s));
@@ -42,8 +58,29 @@ async function api(yol, govde) {
   const r = await fetch(yol, govde === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde)
   });
-  if (!r.ok) throw new Error("Sunucu hatası " + r.status);
-  return r.json();
+  if (r.status === 401) { location.href = "giris.html"; throw new Error("Oturum açın."); }
+  const c = await r.json().catch(() => null);
+  if (!c) throw new Error("Sunucu hatası " + r.status);
+  return c;
+}
+
+function yetkiUygula() {
+  $$(".sekme").forEach(b => { b.hidden = !sekmeGorunur(b.dataset.sekme); });
+  // Boş kalan menü başlıklarını gizle
+  $$(".menu-baslik").forEach(h => {
+    let n = h.nextElementSibling, var_ = false;
+    while (n && !n.classList.contains("menu-baslik")) { if (n.classList.contains("sekme") && !n.hidden) var_ = true; n = n.nextElementSibling; }
+    h.hidden = !var_;
+  });
+  $$("[data-git]").forEach(b => { b.hidden = !sekmeGorunur(b.dataset.git); });
+  $$("form[data-islem]").forEach(f => { f.hidden = !izinli(FORM_IZIN[f.dataset.islem]); });
+  $$('form[data-islem="kasa"] button[name="tur"]').forEach(b => { b.hidden = !izinli(b.value); });
+  const kasa = $('form[data-islem="kasa"]');
+  kasa.hidden = !izinli("odeme") && !izinli("avans");
+  $$(".yonetici-ozel").forEach(b => { b.hidden = BEN.rol !== "yonetici"; });
+  $("#kullanici-ad").textContent = BEN.ad;
+  $("#kullanici-rol").textContent = BEN.rolAd;
+  $("#kullanici-harf").textContent = basHarf(BEN.ad);
 }
 
 let ILK = true;
@@ -278,8 +315,13 @@ function ciz() {
   ekstre();
 
   // Günlük
-  $("#t-gunluk").innerHTML = tablo(["#", "Olay", "Lean'in cevabı"],
-    SONUCLAR.map((r, i) => [i + 1, "<code>" + kac(r.satir) + "</code>", kac(r.mesaj)]).reverse(), "Günlük boş.");
+  $("#t-gunluk").innerHTML = tablo(["#", "Kim", "Olay", "Lean'in cevabı"],
+    SONUCLAR.map((r, i) => [i + 1, r.kim ? '<span class="rozet r-gri">' + kac(r.kim) + "</span>" : "—",
+      "<code>" + kac(r.satir) + "</code>", kac(r.mesaj)]).reverse(), "Günlük boş.");
+
+  // Rolün yapamayacağı satır düğmelerini gizle (sunucu yine de Lean'e sorar)
+  $$("[data-satir]").forEach(b => { b.hidden = !izinli(b.dataset.satir.split(" ")[0]); });
+  $$("[data-kalite]").forEach(b => { b.hidden = !izinli(b.dataset.kalite); });
 }
 
 function kasaBilgi() {
@@ -324,7 +366,7 @@ const BASLIK = {
   tahsilat: ["Fatura ve tahsilat", "Müşteri cari hesapları"]
 };
 function sekmeAc(ad) {
-  if (!BASLIK[ad]) ad = "panel";
+  if (!BASLIK[ad] || (BEN && !sekmeGorunur(ad))) ad = "panel";
   $("#baslik").textContent = BASLIK[ad][0];
   $("#alt-baslik").textContent = BASLIK[ad][1];
   window.scrollTo(0, 0);
@@ -353,6 +395,7 @@ document.addEventListener("click", async e => {
     if (!sebep) return hata("Sebep yazın.");
     return olay((b.dataset.kalite === "ret" ? "ret " : "iptal ") + id + " " + sebep);
   }
+  if (b.id === "cikis") { await fetch("/api/cikis", { method: "POST" }); location.href = "giris.html"; return; }
   if (b.id === "ornek-yukle") { ILK = true; yukle(await api("/api/ornek", {})); return bildir(true, "Örnek veriler yüklendi."); }
   if (b.id === "sifirla") {
     if (!b.dataset.onay) { b.dataset.onay = "1"; b.textContent = "Emin misiniz? Tekrar basın"; setTimeout(() => { delete b.dataset.onay; b.textContent = "Tüm kayıtları sıfırla"; }, 3000); return; }
@@ -431,7 +474,10 @@ document.addEventListener("change", e => {
 });
 
 (async () => {
-  sekmeAc(location.hash.slice(1) || "panel");
-  try { yukle(await api("/api/durum")); }
-  catch (e) { bildir(false, "Sunucuya ulaşılamadı."); }
+  try {
+    BEN = await api("/api/ben");
+    yetkiUygula();
+    sekmeAc(location.hash.slice(1) || "panel");
+    yukle(await api("/api/durum"));
+  } catch (e) { bildir(false, "Sunucuya ulaşılamadı."); }
 })();
