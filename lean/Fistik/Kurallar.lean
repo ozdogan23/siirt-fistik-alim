@@ -32,6 +32,8 @@ structure Hesap where
 
 namespace Hesap
 
+theorem ode_yardim {o a t k : Nat} (c : o + a + t ≤ k) : o + t ≤ k := by omega
+
 def bos (u : UreticiId) : Hesap := ⟨u, 0, 0, 0, Nat.le_refl 0⟩
 
 /-- Üreticiye şu an ödenebilecek tutar: hakediş - avans - ödenen. -/
@@ -48,7 +50,7 @@ def hakedisEkle (h : Hesap) (t : Kurus) : Hesap :=
 def ode (h : Hesap) (t : Kurus) : Except Hata Hesap :=
   if t = 0 then .error .sifirTutar
   else if c : h.odenen + h.avans + t ≤ h.hakedis then
-    .ok { h with odenen := h.odenen + t, odenen_le_hakedis := by omega }
+    .ok { h with odenen := h.odenen + t, odenen_le_hakedis := ode_yardim c }
   else .error (.bakiyeYetersiz h.uretici h.odenebilir t)
 
 /-- Avans: ön koşul, açık avans limiti aşılmaz. -/
