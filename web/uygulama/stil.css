@@ -61,11 +61,12 @@ main { padding:8px 32px 40px; }
 .hizli-dugme svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 
 .kpiler { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:16px; }
-.kpi { background:var(--yuzey); border:1px solid var(--cizgi); border-radius:16px; padding:16px 18px; box-shadow:var(--golge); display:flex; gap:12px; align-items:center; }
+.kpi { background:var(--yuzey); border:1px solid var(--cizgi); border-radius:16px; padding:16px 16px; box-shadow:var(--golge); display:flex; gap:12px; align-items:center; }
 .kpi-ikon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:var(--ic-acik); flex:none; }
 .kpi-ikon svg { width:22px; height:22px; fill:none; stroke:var(--ic-koyu); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .kpi span { display:block; font-size:.8rem; color:var(--soluk); font-weight:600; }
-.kpi b { font-size:1.25rem; letter-spacing:-.3px; }
+.kpi b { font-size:clamp(1rem,1.5vw,1.25rem); letter-spacing:-.3px; white-space:nowrap; }
+.kpi > div { min-width:0; }
 
 .izgara-3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
 .izgara-3 .kart { margin:0; }
