@@ -1,0 +1,21 @@
+# Render "Blueprint": depo bağlanınca bu dosyaya göre ücretsiz web servisi kurulur.
+# Şifreler depoda DEĞİL: kurulum sırasında Render ekranında girilir (sync: false).
+services:
+  - type: web
+    name: siirt-fistik-alim
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /index.html
+    autoDeploy: true
+    envVars:
+      - key: FISTIK_PAROLA_YONETICI
+        sync: false
+      - key: FISTIK_PAROLA_KANTAR
+        sync: false
+      - key: FISTIK_PAROLA_KALITE
+        sync: false
+      - key: FISTIK_PAROLA_MUHASEBE
+        sync: false
+      - key: FISTIK_PAROLA_SATIS
+        sync: false

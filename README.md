@@ -97,3 +97,14 @@ tahsilat <müşteri> <gün> <kuruş>
 ```
 
 Arayüz sözleşmesi farklı bir biçim isterse yalnızca `Komut.lean` içindeki `satirOku` değişir; çekirdek aynı kalır.
+
+## İnternette yayın (Render, ücretsiz)
+
+`Dockerfile` Lean çekirdeğini derler, bütün testleri çalıştırır ve sunucuyu başlatır. `render.yaml` Render'a ücretsiz
+web servisini tarif eder. Yayında:
+
+- İlk şifreler ortam değişkenlerinden gelir (`FISTIK_PAROLA_YONETICI`, `..._KANTAR`, `..._KALITE`, `..._MUHASEBE`, `..._SATIS`).
+  Deneme şifreleri yayında geçersizdir; şifresi verilmeyen hesap rastgele, kimsenin bilmediği bir şifre alır.
+- Çerez yalnızca HTTPS ile gider (`FISTIK_HTTPS=1`).
+- Ücretsiz planda disk kalıcı değildir: sunucu uyuyup uyandığında günlük örnek sezonla yeniden başlar ve
+  "Hesabım"dan değiştirilen şifreler ortam değişkenindeki şifreye döner. Kalıcı veri için ücretli disk gerekir.

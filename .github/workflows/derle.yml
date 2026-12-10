@@ -44,3 +44,21 @@ jobs:
         with:
           name: belgeler
           path: belgeler
+
+  yayin-paketi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yayın paketini (Docker) derle
+        run: docker build -t fistik .
+      - name: Paketi çalıştır ve dene
+        run: |
+          docker run -d --name f -p 10000:10000 -e FISTIK_HTTPS=0 -e FISTIK_PAROLA_YONETICI=Deneme.Paket2026 fistik
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:10000/index.html >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:10000/api/vitrin | head -c 300; echo
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/panel.html)" = 302
+          curl -s -c c.txt -H 'Content-Type: application/json' -d '{"kullanici":"yonetici","parola":"Deneme.Paket2026"}' http://127.0.0.1:10000/api/giris | grep -q '"tamam": true'
+          curl -s -H 'Content-Type: application/json' -d '{"kullanici":"yonetici","parola":"Fistik.Yonetici26"}' http://127.0.0.1:10000/api/giris | grep -q '"tamam": false'
+          echo "Paket çalışıyor: ortamdan gelen şifre geçerli, deneme şifresi geçersiz."
+          docker logs f
+

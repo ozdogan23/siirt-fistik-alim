@@ -23,6 +23,7 @@ OTURUM_DOSYASI = os.path.join(VERI, "oturumlar.json")
 ORNEK = os.path.join(KOK, "ornek", "olaylar.txt")
 LEAN_EXE = os.path.join(KOK, "lean", ".lake", "build", "bin", "fistik.exe" if os.name == "nt" else "fistik")
 
+HTTPS = os.environ.get("FISTIK_HTTPS") == "1"   # yayında: çerez yalnızca HTTPS ile gider
 TUR = 200_000                 # PBKDF2 tur sayısı
 OTURUM_SURESI = 8 * 3600      # 8 saat (bir vardiya)
 HATIRLA_SURESI = 30 * 24 * 3600   # "Beni hatırla": 30 gün
@@ -52,10 +53,20 @@ def kullanici_olustur(ad, rol, parola):
     return {"ad": ad, "rol": rol, "tuz": tuz.hex(), "ozet": parola_ozeti(parola, tuz)}
 
 
+def ilk_parola(kullanici, demo):
+    """Yayında ilk şifreler ortam değişkeninden gelir (FISTIK_PAROLA_YONETICI gibi);
+    yoksa yerel deneme şifresi kullanılır. Şifreler depoda durmaz."""
+    deger = os.environ.get("FISTIK_PAROLA_" + kullanici.upper(), "").strip()
+    if deger:
+        return deger
+    # Yayında deneme şifresi asla kullanılmaz: şifresi verilmeyen hesap kimsenin bilmediği rastgele şifre alır.
+    return secrets.token_urlsafe(24) if HTTPS else demo
+
+
 def kullanicilari_oku():
     os.makedirs(VERI, exist_ok=True)
     if not os.path.exists(KULLANICILAR):
-        k = {u: kullanici_olustur(ad, rol, p) for u, ad, rol, p in DEMO}
+        k = {u: kullanici_olustur(ad, rol, ilk_parola(u, p)) for u, ad, rol, p in DEMO}
         with open(KULLANICILAR, "w", encoding="utf-8") as f:
             json.dump(k, f, ensure_ascii=False, indent=2)
     with open(KULLANICILAR, encoding="utf-8") as f:
@@ -378,7 +389,7 @@ class Kurye(SimpleHTTPRequestHandler):
             sure = HATIRLA_SURESI if govde.get("hatirla") else OTURUM_SURESI
             OTURUMLAR[jeton_ozeti(j)] = (kullanici, simdi + sure)
             oturumlari_kaydet()
-        cerez = f"oturum={j}; Path=/; HttpOnly; SameSite=Strict"
+        cerez = f"oturum={j}; Path=/; HttpOnly; SameSite=Strict" + ("; Secure" if HTTPS else "")
         if govde.get("hatirla"):
             cerez += f"; Max-Age={HATIRLA_SURESI}"   # yoksa tarayıcı kapanınca çerez silinir
         return self.json_gonder({"tamam": True, "ad": kayit["ad"], "rol": kayit["rol"],
@@ -390,6 +401,14 @@ if __name__ == "__main__":
         sys.exit("Önce derleyin: cd lean && lake build")
     kullanicilari_oku()
     oturumlari_yukle()
+    # Ücretsiz sunucularda disk her yeniden başlamada silinir: günlük boşsa örnek sezon yüklenir.
+    if os.environ.get("FISTIK_ORNEK") == "1" and not gunluk_oku():
+        with open(ORNEK, encoding="utf-8") as f:
+            satirlar = [s.rstrip("\n") for s in f if s.strip() and not s.startswith("#")]
+        kabul = [s for s, r in zip(satirlar, lean(satirlar)["sonuclar"]) if r["tamam"]]
+        with open(GUNLUK, "w", encoding="utf-8") as f:
+            f.write("".join(s + "\n" for s in kabul))
     port = int(os.environ.get("PORT", "8080"))
-    print(f"Uygulama: http://localhost:{port}")
-    ThreadingHTTPServer(("127.0.0.1", port), Kurye).serve_forever()
+    adres = os.environ.get("HOST", "127.0.0.1")
+    print(f"Uygulama: http://localhost:{port}", flush=True)
+    ThreadingHTTPServer((adres, port), Kurye).serve_forever()
