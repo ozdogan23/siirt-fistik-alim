@@ -53,6 +53,15 @@ def ode (h : Hesap) (t : Kurus) : Except Hata Hesap :=
     .ok { h with odenen := h.odenen + t, odenen_le_hakedis := ode_yardim c }
   else .error (.bakiyeYetersiz h.uretici h.odenebilir t)
 
+theorem dus_yardim {o a t k : Nat} (c : o + a + t ≤ k) : o ≤ k - t := by omega
+
+/-- Düzeltme (ters kayıt, B-09): hakedişten geri alınır. Ön koşul: geri alınan tutar
+    henüz ödenmemiş ve avansla karşılanmamış olmalı (ödenen + avans + tutar ≤ hakediş). -/
+def hakedisDus (h : Hesap) (t : Kurus) : Except Hata Hesap :=
+  if c : h.odenen + h.avans + t ≤ h.hakedis then
+    .ok { h with hakedis := h.hakedis - t, odenen_le_hakedis := dus_yardim c }
+  else .error (.duzeltmeYapilamaz h.uretici h.odenebilir t)
+
 /-- Avans: ön koşul, açık avans limiti aşılmaz. -/
 def avansVer (h : Hesap) (limit t : Kurus) : Except Hata Hesap :=
   if t = 0 then .error .sifirTutar
@@ -85,6 +94,15 @@ def kalan (c : Cari) : Kurus := c.borc - c.tahsil
 def faturaEkle (c : Cari) (t : Kurus) : Cari :=
   { c with borc := c.borc + t,
            tahsil_le_borc := Nat.le_trans c.tahsil_le_borc (Nat.le_add_right _ _) }
+
+theorem dus_yardim {a t k : Nat} (c : a + t ≤ k) : a ≤ k - t := by omega
+
+/-- İade (B-27): fatura borçtan düşülür. Ön koşul: faturanın tamamı henüz tahsil edilmemiş
+    (tahsil + tutar ≤ borç); tahsil edilmiş parayı geri ödemek sistemin dışındadır. -/
+def faturaDus (c : Cari) (t : Kurus) : Except Hata Cari :=
+  if h : c.tahsil + t ≤ c.borc then
+    .ok { c with borc := c.borc - t, tahsil_le_borc := dus_yardim h }
+  else .error (.iadeYapilamaz c.musteri c.kalan t)
 
 /-- Tahsilat: ön koşul, tahsil + tutar ≤ borç (fazla para alınmaz). -/
 def tahsilEt (c : Cari) (t : Kurus) : Except Hata Cari :=

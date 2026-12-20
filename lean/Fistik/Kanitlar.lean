@@ -117,4 +117,30 @@ theorem fatura_toplam_ge_tutar (a : Ayarlar) (gun : Gun) (g : Gram) (b : Kurus) 
   simp only [faturaKes]
   exact Nat.le_add_right _ _
 
+theorem dus_yardim3 {o a t k : Nat} (c : o + a + t ≤ k) : k - t + t = k ∧ o + a ≤ k - t := by omega
+theorem dus_yardim4 {a t k : Nat} (c : a + t ≤ k) : k - t + t = k := by omega
+
+/-! ## D10. Düzeltme kaydı: hakediş tam net tutar kadar düşer ve sonrasında
+    ödenen + avans yine hakedişi aşmaz (ters kayıt üreticiyi borçlu bırakmaz). -/
+theorem Hesap.hakedisDus_sonrasi {h h' : Hesap} {t : Kurus} (e : h.hakedisDus t = .ok h') :
+    h'.hakedis + t = h.hakedis ∧ h'.odenen + h'.avans ≤ h'.hakedis := by
+  unfold Hesap.hakedisDus at e
+  by_cases c : h.odenen + h.avans + t ≤ h.hakedis
+  · rw [dif_pos c] at e
+    cases e
+    exact dus_yardim3 c
+  · rw [dif_neg c] at e
+    cases e
+
+/-! ## D11. İade: borç tam fatura tutarı kadar düşer, tahsilat değişmez. -/
+theorem Cari.faturaDus_sonrasi {c c' : Cari} {t : Kurus} (e : c.faturaDus t = .ok c') :
+    c'.borc + t = c.borc ∧ c'.tahsil = c.tahsil := by
+  unfold Cari.faturaDus at e
+  by_cases h : c.tahsil + t ≤ c.borc
+  · rw [dif_pos h] at e
+    cases e
+    exact ⟨dus_yardim4 h, rfl⟩
+  · rw [dif_neg h] at e
+    cases e
+
 end Fistik

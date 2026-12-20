@@ -43,6 +43,8 @@ inductive Olay where
   | sevkEt (sid : SiparisId) (gun : Gun)
   | siparisIptal (sid : SiparisId) (sebep : String)
   | tahsilat (m : MusteriId) (gun : Gun) (tutar : Kurus)
+  | duzeltme (t : TeslimatId) (sebep : String)
+  | iade (sid : SiparisId) (gun : Gun)
   deriving Repr
 
 namespace Durum
@@ -157,7 +159,21 @@ def teslimatIptal (d : Durum) (tid : TeslimatId) (sebep : String) : Except Hata 
   let t ← d.teslimatBul tid
   match t.durum with
   | .tartildi => return d.teslimatGuncelle { t with durum := .iptal sebep }
-  | _ => throw (.gecersizGecis tid "yalnızca 'Tartıldı' durumundaki teslimat iptal edilebilir; fiyatlanmış kayıt düzeltme kaydıyla değişir")
+  | _ => throw (.gecersizGecis tid "yalnızca 'Tartıldı' durumundaki teslimat iptal edilebilir; fiyatlanmış kayıt düzeltme kaydıyla geri alınır")
+
+/-- Düzeltme kaydı (B-09): fiyatlanmış teslimat silinmez, "Düzeltildi" olur.
+    Net hakediş üreticinin hesabından, kabul edilen miktar depodan geri alınır.
+    Doğru tartım yeni bir teslimat olarak girilir. -/
+def duzeltme (d : Durum) (tid : TeslimatId) (sebep : String) : Except Hata Durum := do
+  let t ← d.teslimatBul tid
+  match t.durum with
+  | .fiyatlandi f =>
+    let h ← (d.hesapBul t.uretici).hakedisDus f.netTutar
+    let st ← if f.kabulGram = 0 then pure d.stok else d.stok.cikar f.sinif f.kabulGram
+    let d1 := d.teslimatGuncelle { t with durum := .duzeltildi f sebep }
+    let d2 := d1.hesapYaz h
+    return { d2 with stok := st }
+  | _ => throw (.gecersizGecis tid "yalnızca 'Fiyatlandı' durumundaki teslimat düzeltilebilir")
 
 def avansVer (d : Durum) (u : UreticiId) (g : Gun) (t : Kurus) : Except Hata Durum := do
   let _ ← d.ureticiAktif u
@@ -224,6 +240,19 @@ def siparisIptal (d : Durum) (sid : SiparisId) (sebep : String) : Except Hata Du
   | .acik => return d.siparisGuncelle { sp with durum := .iptal sebep }
   | _ => throw (.siparisGecis sid "yalnızca 'Açık' sipariş iptal edilebilir; faturalı sevk iade kaydıyla düzeltilir")
 
+/-- İade (B-27): sevk edilmiş sipariş "İade edildi" olur; fatura müşterinin borcundan düşülür,
+    mal aynı sınıfla stoka döner. -/
+def iade (d : Durum) (sid : SiparisId) (g : Gun) : Except Hata Durum := do
+  let sp ← d.siparisBul sid
+  match sp.durum with
+  | .sevkedildi f =>
+    if g < f.sevkGunu then throw (.siparisGecis sid "iade günü sevk gününden önce olamaz")
+    let c ← (d.cariBul sp.musteri).faturaDus f.toplam
+    let d1 := d.siparisGuncelle { sp with durum := .iadeEdildi f g }
+    let d2 := d1.cariYaz c
+    return { d2 with stok := d2.stok.ekle sp.sinif sp.gram }
+  | _ => throw (.siparisGecis sid "yalnızca 'Sevk edildi' durumundaki sipariş iade edilebilir")
+
 def tahsilat (d : Durum) (m : MusteriId) (g : Gun) (t : Kurus) : Except Hata Durum := do
   let _ ← d.musteriBul m
   let c ← (d.cariBul m).tahsilEt t
@@ -248,6 +277,8 @@ def adim (d : Durum) : Olay → Except Hata Durum
   | .sevkEt sid g => sevkEt d sid g
   | .siparisIptal sid sb => siparisIptal d sid sb
   | .tahsilat m g t => tahsilat d m g t
+  | .duzeltme t sb => duzeltme d t sb
+  | .iade sid g => iade d sid g
 
 /-- Bir olay listesini baştan sona uygular; ilk hatada durur. -/
 def calistir (d : Durum) (os : List Olay) : Except Hata Durum :=

@@ -72,6 +72,8 @@ inductive TeslimatDurumu where
   | fiyatlandi (f : Fiyatlama)
   | reddedildi (sebep : String)
   | iptal (sebep : String)
+  /-- Fiyatlanmış kaydın ters kaydı (B-09): kayıt silinmez, hakediş ve stok geri alınır. -/
+  | duzeltildi (f : Fiyatlama) (sebep : String)
   deriving Repr, DecidableEq
 
 def TeslimatDurumu.ad : TeslimatDurumu → String
@@ -79,6 +81,7 @@ def TeslimatDurumu.ad : TeslimatDurumu → String
   | .fiyatlandi _ => "Fiyatlandı"
   | .reddedildi _ => "Reddedildi"
   | .iptal _ => "İptal edildi"
+  | .duzeltildi _ _ => "Düzeltildi"
 
 structure Teslimat where
   id : TeslimatId
@@ -132,17 +135,20 @@ structure Fatura where
   toplam : Kurus    -- müşterinin borcuna yazılan
   deriving Repr, DecidableEq
 
-/-- Siparişin durum makinesi: Açık -> Sevk edildi (faturalı) | İptal. -/
+/-- Siparişin durum makinesi: Açık -> Sevk edildi (faturalı) -> İade edildi | Açık -> İptal. -/
 inductive SiparisDurumu where
   | acik
   | sevkedildi (f : Fatura)
   | iptal (sebep : String)
+  /-- Sevk edilen mal geri geldi (B-27): fatura borçtan düşülür, mal stoka döner. -/
+  | iadeEdildi (f : Fatura) (gun : Gun)
   deriving Repr, DecidableEq
 
 def SiparisDurumu.ad : SiparisDurumu → String
   | .acik => "Açık"
   | .sevkedildi _ => "Sevk edildi"
   | .iptal _ => "İptal edildi"
+  | .iadeEdildi _ _ => "İade edildi"
 
 structure Siparis where
   id : SiparisId
@@ -198,6 +204,8 @@ inductive Hata where
   | satisFiyatiYok (gun : Gun) (s : Sinif)
   | krediLimiti (m : MusteriId) (limit acik istenen : Kurus)
   | tahsilatFazla (m : MusteriId) (kalan istenen : Kurus)
+  | duzeltmeYapilamaz (u : UreticiId) (odenebilir istenen : Kurus)
+  | iadeYapilamaz (m : MusteriId) (kalan istenen : Kurus)
   deriving Repr, DecidableEq
 
 end Fistik

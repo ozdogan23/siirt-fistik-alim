@@ -12,11 +12,13 @@ inductive OlayTuru where
   | ureticiKaydet | askiyaAl | aktifEt | alisFiyati | tartim | kabul | ret | teslimatIptal
   | avans | odeme | depoCikis
   | musteriKaydet | satisFiyati | siparis | sevk | siparisIptal | tahsilat
+  | duzeltme | iade
   deriving Repr, DecidableEq
 
 def OlayTuru.hepsi : List OlayTuru :=
   [.ureticiKaydet, .askiyaAl, .aktifEt, .alisFiyati, .tartim, .kabul, .ret, .teslimatIptal,
-   .avans, .odeme, .depoCikis, .musteriKaydet, .satisFiyati, .siparis, .sevk, .siparisIptal, .tahsilat]
+   .avans, .odeme, .depoCikis, .musteriKaydet, .satisFiyati, .siparis, .sevk, .siparisIptal, .tahsilat,
+   .duzeltme, .iade]
 
 /-- Olay satırındaki ilk kelime (web arayüzü de bunu kullanır). -/
 def OlayTuru.kod : OlayTuru → String
@@ -25,6 +27,7 @@ def OlayTuru.kod : OlayTuru → String
   | .teslimatIptal => "iptal" | .avans => "avans" | .odeme => "odeme" | .depoCikis => "depo-cikis"
   | .musteriKaydet => "musteri-kaydet" | .satisFiyati => "satis-fiyat" | .siparis => "siparis"
   | .sevk => "sevk" | .siparisIptal => "siparis-iptal" | .tahsilat => "tahsilat"
+  | .duzeltme => "duzeltme" | .iade => "iade"
 
 def Olay.tur : Olay → OlayTuru
   | .ureticiKaydet .. => .ureticiKaydet
@@ -44,6 +47,8 @@ def Olay.tur : Olay → OlayTuru
   | .sevkEt .. => .sevk
   | .siparisIptal .. => .siparisIptal
   | .tahsilat .. => .tahsilat
+  | .duzeltme .. => .duzeltme
+  | .iade .. => .iade
 
 /-- Alım merkezindeki görevler. -/
 inductive Rol where
@@ -67,7 +72,8 @@ def Rol.ad : Rol → String
 def Rol.oku (s : String) : Option Rol := Rol.hepsi.find? (·.kod == s)
 
 /-- Yetki tablosu. Yazılmayan her şey YASAK (varsayılan ret).
-    Alış fiyatı, askıya alma ve depodan fire çıkışı yalnızca yöneticidedir. -/
+    Alış fiyatı, askıya alma, depodan fire çıkışı, düzeltme kaydı ve iade yalnızca yöneticidedir
+    (para ve stok geri alınır; B-09, B-27). -/
 def Rol.izinliTur : Rol → OlayTuru → Bool
   | .yonetici, _ => true
   | .kantar, .ureticiKaydet | .kantar, .tartim => true
@@ -132,7 +138,10 @@ def yetkiTestleri : List YetkiTesti := [
   { kod := "Y07", rol := "satis", satir := "sevk 1 2", izinBeklenir := true },
   { kod := "Y08", rol := "satis", satir := "depo-cikis 1 1000", izinBeklenir := false },
   { kod := "Y09", rol := "yonetici", satir := "depo-cikis 1 1000", izinBeklenir := true },
-  { kod := "Y10", rol := "misafir", satir := "tartim 1 1 105000 5000", izinBeklenir := false } ]
+  { kod := "Y10", rol := "misafir", satir := "tartim 1 1 105000 5000", izinBeklenir := false },
+  { kod := "Y11", rol := "kalite", satir := "duzeltme 1 tartı hatası", izinBeklenir := false },
+  { kod := "Y12", rol := "satis", satir := "iade 1 3", izinBeklenir := false },
+  { kod := "Y13", rol := "yonetici", satir := "iade 1 3", izinBeklenir := true } ]
 
 def yetkiTestiGecti (t : YetkiTesti) : Bool :=
   let izin := match Rol.oku t.rol, satirOku t.satir with

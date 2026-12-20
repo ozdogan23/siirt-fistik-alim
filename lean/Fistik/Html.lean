@@ -128,6 +128,8 @@ def Olay.aciklama : Olay → String
   | .sevkEt sp g => s!"{g}. gün sipariş {sp} sevk edilir, fatura kesilir"
   | .siparisIptal sp sb => s!"Sipariş {sp} iptal ({sb})"
   | .tahsilat m g t => s!"{g}. gün müşteri {m}'den {tl t} tahsilat"
+  | .duzeltme t sb => s!"Teslimat {t} düzeltme kaydıyla geri alınır ({sb})"
+  | .iade sp g => s!"{g}. gün sipariş {sp} iade edilir, fatura borçtan düşülür"
 
 /-- Gerçek bir gündeki gibi: reddedilen işlem durumu değiştirmez, gün devam eder. -/
 def izliCalistir (d : Durum) (os : List Olay) : Durum × List (Olay × Option Hata) :=

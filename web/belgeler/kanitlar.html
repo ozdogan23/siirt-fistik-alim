@@ -51,6 +51,17 @@ Fiyat yalnızca kalite kararı anında okunur.</p></div>
 <pre>theorem fatura_toplam_ge_tutar : (faturaKes a gun g b).tutar ≤ (faturaKes a gun g b).toplam</pre>
 <p><b>Türkçesi:</b> KDV oranı değişse de fatura toplamı mal bedelinin altına düşmez.</p></div>
 
+<div class="kart"><h2>D10. Düzeltme kaydı üreticiyi borçlu bırakmaz</h2>
+<pre>theorem Hesap.hakedisDus_sonrasi (e : h.hakedisDus t = .ok h') :
+    h'.hakedis + t = h.hakedis ∧ h'.odenen + h'.avans ≤ h'.hakedis</pre>
+<p><b>Türkçesi:</b> Kabul edilen bir düzeltme, hakedişi tam net tutar kadar düşürür; sonrasında ödenen ve avans yine hakedişi aşmaz.
+Ödenmiş parayı "geri almış gibi" yapan bir düzeltme yazılamaz (B-09).</p></div>
+
+<div class="kart"><h2>D11. İade borcu tam fatura kadar düşürür</h2>
+<pre>theorem Cari.faturaDus_sonrasi (e : c.faturaDus t = .ok c') :
+    c'.borc + t = c.borc ∧ c'.tahsil = c.tahsil</pre>
+<p><b>Türkçesi:</b> Kabul edilen bir iade, müşterinin borcundan fatura tutarını düşer; tahsil edilmiş para değişmez (B-27).</p></div>
+
 <div class="kart"><h2>Yetki kanıtları</h2>
 <pre>theorem yonetici_her_seye_izinli (o : Olay) : Rol.izinli .yonetici o = true
 theorem gorev_ayriligi (r : Rol) (h : r ≠ .yonetici) :
