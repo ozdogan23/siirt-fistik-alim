@@ -53,7 +53,7 @@ jobs:
         run: docker build -t fistik .
       - name: Paketi çalıştır ve dene
         run: |
-          docker run -d --name fistik-paket -p 10000:10000 -e FISTIK_HTTPS=0 -e FISTIK_PAROLA_YONETICI=Deneme.Paket2026 fistik
+          docker run -d --name fistik-paket -p 10000:10000 -e FISTIK_HTTPS=0 -e FISTIK_DEMO_GIRIS=0 -e FISTIK_PAROLA_YONETICI=Deneme.Paket2026 fistik
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:10000/index.html >/dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:10000/api/vitrin | head -c 300; echo
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/panel.html)" = 302
