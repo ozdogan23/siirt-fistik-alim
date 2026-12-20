@@ -36,10 +36,12 @@ def Hata.mesaj : Hata → String
   | .satisFiyatiYok g s => s!"{g}. gün için {s.ad} satış fiyatı ilan edilmemiş."
   | .krediLimiti m l a i => s!"Müşteri {m}: açık hesap {tl a}, yeni fatura {tl i}; kredi limiti {tl l} aşılıyor."
   | .tahsilatFazla m k i => s!"Müşteri {m}: kalan borç {tl k}, istenen tahsilat {tl i}."
+  | .duzeltmeYapilamaz u o i => s!"Üretici {u}: geri alınacak hakediş {tl i}, ödenmemiş kısım {tl o}. Ödenmiş ya da avansla karşılanmış tutar düzeltilemez."
+  | .iadeYapilamaz m k i => s!"Müşteri {m}: iade edilecek fatura {tl i}, tahsil edilmemiş borç {tl k}. Tahsil edilmiş tutarın iadesi sistemin dışındadır."
 
 structure GunlukOzet where
   gun : Gun
-  teslimatSayisi : Nat      -- iptal edilenler hariç
+  teslimatSayisi : Nat      -- iptal edilen ve düzeltilenler hariç
   netGram : Gram            -- kantar neti (iptal hariç)
   kabulGram : Gram          -- yalnızca fiyatlanan teslimatlar
   brutTutar : Kurus
@@ -48,7 +50,7 @@ structure GunlukOzet where
 
 def gunlukOzet (d : Durum) (g : Gun) : GunlukOzet :=
   let ts := d.teslimatlar.filter (fun t => t.gun == g)
-  let sayilan := ts.filter (fun t => match t.durum with | .iptal _ => false | _ => true)
+  let sayilan := ts.filter (fun t => match t.durum with | .iptal _ | .duzeltildi _ _ => false | _ => true)
   let fs := ts.filterMap (fun t => match t.durum with | .fiyatlandi f => some f | _ => none)
   { gun := g,
     teslimatSayisi := sayilan.length,

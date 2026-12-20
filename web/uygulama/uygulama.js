@@ -143,7 +143,7 @@ function tablo(basliklar, satirlar, bos = "Henüz kayıt yok.") {
 }
 
 function rozet(durum) {
-  const r = { "Tartıldı": "r-bekle", "Fiyatlandı": "r-iyi", "Reddedildi": "r-kotu", "İptal edildi": "r-gri", "Açık": "r-bekle", "Sevk edildi": "r-iyi" }[durum] || "r-gri";
+  const r = { "Tartıldı": "r-bekle", "Fiyatlandı": "r-iyi", "Reddedildi": "r-kotu", "İptal edildi": "r-gri", "Açık": "r-bekle", "Sevk edildi": "r-iyi", "Düzeltildi": "r-gri", "İade edildi": "r-gri" }[durum] || "r-gri";
   return '<span class="rozet ' + r + '">' + kac(durum) + "</span>";
 }
 
@@ -328,7 +328,9 @@ function ciz() {
       rozet(sp.durum) + (sp.sebep ? " <small>" + kac(sp.sebep) + "</small>" : ""),
       sp.durum === "Açık" ? '<div class="dugme-satiri"><button class="dugme kucuk" data-satir="sevk ' + sp.id + " " + g + '">Sevk et</button>' +
         '<button class="dugme kucuk ikincil" data-satir="siparis-iptal ' + sp.id + ' müşteri vazgeçti">İptal</button></div>'
-        : (sp.fatura ? "<b>" + tl(sp.fatura.toplam) + "</b>" : "")]), "Henüz sipariş yok.");
+        : sp.fatura ? "<b>" + tl(sp.fatura.toplam) + "</b>" +
+          (sp.durum === "Sevk edildi" && izinli("iade") ? ' <button class="dugme kucuk ikincil" data-satir="iade ' + sp.id + " " + Math.max(g, sp.fatura.sevkGunu) + '">İade al</button>' : "")
+        : ""]), "Henüz sipariş yok.");
 
   // Fatura ve tahsilat
   $("#t-cari").innerHTML = tablo(["Müşteri", "Faturalanan", "Tahsil edilen", "Kalan"],
@@ -380,12 +382,14 @@ function tahsilatBilgi() {
 function ekstre() {
   const id = Number($("#ekstre-sec").value);
   const ts = DURUM.teslimatlar.filter(t => t.uretici === id);
-  $("#t-ekstre").innerHTML = tablo(["Teslimat", "Gün", "Net", "Durum", "Sınıf", "Kabul", "Fiyat/kg", "Brüt", "Kesinti", "Net hakediş"],
+  const duzeltebilir = izinli("duzeltme");
+  $("#t-ekstre").innerHTML = tablo(["Teslimat", "Gün", "Net", "Durum", "Sınıf", "Kabul", "Fiyat/kg", "Brüt", "Kesinti", "Net hakediş"].concat(duzeltebilir ? [""] : []),
     ts.map(t => {
       const f = t.fiyatlama;
       return [t.id, t.gun + ". gün", kg(t.net), rozet(t.durum) + (t.sebep ? ' <small>' + kac(t.sebep) + "</small>" : ""),
         f ? SINIF[f.sinif] : "—", f ? kg(f.kabulGram) : "—", f ? tl(f.birimFiyat) : "—", f ? tl(f.brutTutar) : "—",
-        f ? tl(f.stopaj + f.borsa + f.bagkur) : "—", f ? "<b>" + tl(f.netTutar) + "</b>" : "—"];
+        f ? tl(f.stopaj + f.borsa + f.bagkur) : "—", f ? "<b>" + tl(f.netTutar) + "</b>" : "—"].concat(duzeltebilir ? [
+        t.durum === "Fiyatlandı" ? '<button class="dugme kucuk ikincil" data-satir="duzeltme ' + t.id + ' hatalı kayıt düzeltildi">Düzelt</button>' : ""] : []);
     }), "Bu üreticinin teslimatı yok.");
 }
 

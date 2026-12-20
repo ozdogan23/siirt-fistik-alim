@@ -47,6 +47,8 @@ def satirOku (s : String) : Option Olay :=
   | ["sevk", sp, g] => do return .sevkEt (← sp.toNat?) (← g.toNat?)
   | "siparis-iptal" :: sp :: sebep => do return .siparisIptal (← sp.toNat?) (" ".intercalate sebep)
   | ["tahsilat", m, g, t] => do return .tahsilat (← m.toNat?) (← g.toNat?) (← t.toNat?)
+  | "duzeltme" :: t :: sebep => do return .duzeltme (← t.toNat?) (" ".intercalate sebep)
+  | ["iade", sp, g] => do return .iade (← sp.toNat?) (← g.toNat?)
   | _ => none
 
 /-! ## Küçük bir JSON yazıcısı (dış kütüphane yok) -/
@@ -78,6 +80,7 @@ def teslimatJson (t : Teslimat) : String :=
     | .fiyatlandi f => ("", fiyatlamaJson f)
     | .reddedildi s => (s, "null")
     | .iptal s => (s, "null")
+    | .duzeltildi _ s => (s, "null")   -- hesaplara girmez; ilk fiyatlama günlükte durur
     | .tartildi => ("", "null")
   jobj [("id", toString t.id), ("uretici", toString t.uretici), ("gun", toString t.gun),
         ("brut", toString t.tartim.brut), ("dara", toString t.tartim.dara), ("net", toString t.tartim.net),
@@ -100,6 +103,7 @@ def siparisJson (sp : Siparis) : String :=
     | .sevkedildi f => ("", jobj [("sevkGunu", toString f.sevkGunu), ("tutar", toString f.tutar),
                                   ("kdv", toString f.kdv), ("toplam", toString f.toplam)])
     | .iptal s => (s, "null")
+    | .iadeEdildi f g => (s!"{g}. gün iade, fatura {f.toplam / 100},{pad (f.toplam % 100) 2} TL borçtan düşüldü", "null")
     | .acik => ("", "null")
   jobj [("id", toString sp.id), ("musteri", toString sp.musteri), ("gun", toString sp.gun),
         ("sinif", toString sp.sinif.no), ("gram", toString sp.gram), ("birimFiyat", toString sp.birimFiyat),
