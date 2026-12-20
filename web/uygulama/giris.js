@@ -32,3 +32,32 @@ form.addEventListener("submit", async e => {
     dugme.disabled = false;
   }
 });
+
+// Sunum modu: sunucu açıksa demo kullanıcılar listelenir; birine tıklayınca form dolar.
+(async () => {
+  try {
+    const c = await (await fetch("/api/demo-giris")).json();
+    if (!c.acik) return;
+    const kutu = document.createElement("div");
+    kutu.className = "demo-giris";
+    const baslik = document.createElement("p");
+    baslik.className = "demo-baslik";
+    baslik.textContent = "Demo hesapları (tıklayınca form dolar)";
+    kutu.appendChild(baslik);
+    for (const k of c.kullanicilar) {
+      const d = document.createElement("button");
+      d.type = "button";
+      d.className = "demo-satir";
+      const ad = document.createElement("b"); ad.textContent = k.ad;
+      const kod = document.createElement("code"); kod.textContent = k.kullanici + " / " + k.parola;
+      d.append(ad, kod);
+      d.addEventListener("click", () => {
+        form.elements.kullanici.value = k.kullanici;
+        form.elements.parola.value = k.parola;
+        form.querySelector(".giris-dugme").focus();
+      });
+      kutu.appendChild(d);
+    }
+    form.insertBefore(kutu, form.querySelector(".giris-not"));
+  } catch (err) { /* liste gelmezse giriş ekranı olduğu gibi kalır */ }
+})();

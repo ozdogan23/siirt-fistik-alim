@@ -23,5 +23,7 @@ COPY --from=derle /uyg/site site
 COPY web/sunucu.py web/sunucu.py
 COPY ornek ornek
 ENV HOST=0.0.0.0 PORT=10000 FISTIK_HTTPS=1 FISTIK_ORNEK=1 PYTHONUNBUFFERED=1
+# Sunum modu: giriş ekranında demo şifreleri görünür. Sunumdan sonra bu satırı silin.
+ENV FISTIK_DEMO_GIRIS=1
 EXPOSE 10000
 CMD ["python", "web/sunucu.py"]
