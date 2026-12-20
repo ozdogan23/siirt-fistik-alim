@@ -182,7 +182,7 @@ h1, h2, h3 { margin:0; letter-spacing:-.02em; line-height:1.15; }
 .giris-dugme:disabled { opacity:.6; }
 .demo-giris { display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:14px; background:#f3f7ec; border:1px dashed var(--ic); }
 .demo-baslik { margin:0 0 2px; font-size:.82rem; font-weight:700; color:var(--ic); }
-.demo-satir { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 10px; border:0; border-radius:10px; background:#fff; font:inherit; font-size:.85rem; text-align:left; cursor:pointer; }
+.demo-satir { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:2px 10px; padding:7px 10px; border:0; border-radius:10px; background:#fff; font:inherit; font-size:.85rem; text-align:left; cursor:pointer; }
 .demo-satir:hover, .demo-satir:focus-visible { outline:2px solid var(--ic); }
 .demo-satir b, .demo-satir code { white-space:nowrap; }
 .demo-satir code { font-size:.8rem; color:var(--soluk); }

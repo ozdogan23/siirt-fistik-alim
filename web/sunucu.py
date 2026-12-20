@@ -170,6 +170,19 @@ class Kurye(SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    # Tarayıcı dosyaları önbellekten körü körüne kullanmasın: her açılışta sunucuya sorar,
+    # dosya değişmediyse 304 döner. Böylece yeni yayın Ctrl+F5 gerekmeden görünür.
+    def send_header(self, ad, deger):
+        if ad.lower() == "cache-control":
+            self._onbellek_ayarli = True
+        super().send_header(ad, deger)
+
+    def end_headers(self):
+        if not getattr(self, "_onbellek_ayarli", False):
+            self.send_header("Cache-Control", "no-cache")
+        self._onbellek_ayarli = False
+        super().end_headers()
+
     # --- yardımcılar ---
     def json_gonder(self, veri, kod=200, cerez=None):
         b = json.dumps(veri, ensure_ascii=False).encode("utf-8")
