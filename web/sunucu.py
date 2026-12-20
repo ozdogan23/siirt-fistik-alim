@@ -27,6 +27,7 @@ HTTPS = os.environ.get("FISTIK_HTTPS") == "1"   # yayında: çerez yalnızca HTT
 # Sunum modu: giriş ekranında demo kullanıcılar ve şifreleri gösterilir, ilk şifreler de bunlardır.
 # Sunumdan sonra kapatın (Dockerfile'daki FISTIK_DEMO_GIRIS=1 satırını silin).
 DEMO_GIRIS = os.environ.get("FISTIK_DEMO_GIRIS") == "1"
+DEMO_ORTAK_SIFRE = "Fistik2026"   # sunum modunda bütün demo hesapların şifresi (şifre kuralına uyar)
 TUR = 200_000                 # PBKDF2 tur sayısı
 OTURUM_SURESI = 8 * 3600      # 8 saat (bir vardiya)
 HATIRLA_SURESI = 30 * 24 * 3600   # "Beni hatırla": 30 gün
@@ -61,7 +62,7 @@ def ilk_parola(kullanici, demo):
     yoksa yerel deneme şifresi kullanılır. Şifreler depoda durmaz.
     Sunum modunda ekranda gösterilen şifre ile gerçek şifre aynı olsun diye demo şifresi kullanılır."""
     if DEMO_GIRIS:
-        return demo
+        return DEMO_ORTAK_SIFRE
     deger = os.environ.get("FISTIK_PAROLA_" + kullanici.upper(), "").strip()
     if deger:
         return deger
@@ -237,8 +238,8 @@ class Kurye(SimpleHTTPRequestHandler):
         if yol == "/api/demo-giris":   # yalnız sunum modunda: giriş ekranındaki demo kullanıcı listesi
             if not DEMO_GIRIS:
                 return self.json_gonder({"acik": False})
-            return self.json_gonder({"acik": True, "kullanicilar": [
-                {"kullanici": u, "ad": ad, "parola": p} for u, ad, _, p in DEMO]})
+            return self.json_gonder({"acik": True, "parola": DEMO_ORTAK_SIFRE, "kullanicilar": [
+                {"kullanici": u, "ad": ad} for u, ad, _, _ in DEMO]})
         if yol.startswith("/api/"):
             k = self.oturum()
             if not k:
