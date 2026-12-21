@@ -14,7 +14,7 @@ derlenen, belirlenimci ve kuralları teorem olarak kanıtlayabilen bir dil.</p>
 <h2>Sistem nasıl çalışıyor?</h2>
 <p>Sistemin kalbi Lean 4 ile yazılmış tek bir fonksiyon: <code>adim : Durum → Olay → Except Hata Durum</code>.
 Sisteme dışarıdan gelen her şey bir <b>olaydır</b> (üretici kaydı, tartım, kalite kararı, fiyat ilanı, avans, ödeme, depo çıkışı).
-Fonksiyon ya yeni durumu ya da neden reddettiğini döndürür. Saat, rastgelelik, veritabanı yoktur; zaman bile olayın içinde bir girdidir.
+Fonksiyon ya yeni durumu ya da neden reddettiğini döndürür. Saat okumaz, rastgele sayı üretmez, veritabanına erişmez; zaman bile olayın içinde bir girdidir.
 Bu yüzden <b>aynı olay listesi her çalıştırmada aynı sonucu verir</b> (belirlenimcilik).</p>
 
 <h2>Bir teslimatın yolculuğu</h2>
@@ -50,7 +50,7 @@ lake exe fistik test                        # 42 kabul + 13 yetki testi
 lake exe fistik site ../web/uygulama ../site  # uygulama dosyalarını hazırlar
 cd ..
 python3 web/sunucu.py                       # http://localhost:8080
-python3 web/test_sunucu.py                  # 36 sunucu güvenlik testi</pre>
+python3 web/test_sunucu.py                  # 40 sunucu ve veritabanı testi</pre>
 <p>Alım masasındaki her işlem bir olay satırı olarak Lean programına gider (<code>fistik json</code>).
-Lean olay günlüğünü baştan oynatır ve yeni durumu döndürür; reddedilen işlem günlüğe yazılmaz.
+Lean olay günlüğünü baştan oynatır ve yeni durumu döndürür; reddedilen işlem kaydedilmez. Kabul edilen olaylar SQLite veritabanındaki <code>olaylar</code> tablosunda durur.
 Sunucu yalnızca isteği taşır, hiçbir kuralı bilmez.</p>
