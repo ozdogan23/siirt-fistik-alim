@@ -2,13 +2,15 @@
 
 BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı; web uygulaması her istekte aynı Lean programını çalıştırır.
 
+**Hızlı bağlantılar:** [Sunum](sunum-ve-rapor/Siirt-Fistik-Sunum.pdf) · [Proje raporu](sunum-ve-rapor/Siirt-Fistik-Proje-Raporu.pdf) · [Mimari, veri modeli ve durum diyagramları](sunum-ve-rapor/README.md) · [Canlı sürüm](https://siirt-fistik-alim.onrender.com)
+
 ## Klasörler
 
 | Yol | İçerik |
 | --- | --- |
 | `lean/Fistik/Tipler.lean` | Sözlük: üretici, teslimat, durum makinesi, hata türleri, ayarlar |
 | `lean/Fistik/Kurallar.lean` | Fiyat ve kesinti hesabı, hesap (kanıt alanıyla), stok |
-| `lean/Fistik/Sistem.lean` | `adim : Durum → Olay → Except Hata Durum` ve 10 işlem |
+| `lean/Fistik/Sistem.lean` | `adim : Durum → Olay → Except Hata Durum` ve 18 olay türü |
 | `lean/Fistik/Rapor.lean` | Günlük özet, para/ağırlık biçimleri, hata mesajları |
 | `lean/Fistik/Testler.lean` | 42 Given-When-Then kabul testi (8 konu + satış + düzeltme ve iade) |
 | `lean/Fistik/Kanitlar.lean` | 11 değişmezin Lean kanıtı |
@@ -16,6 +18,7 @@ BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı;
 | `lean/Main.lean` | Komut satırı: `test`, `site`, `belgeler`, `calistir`, `json` |
 | `web/uygulama/` | Web uygulaması: panel, üretici, kantar, kalite, fiyat, kasa, depo, rapor ekranları |
 | `web/belgeler/` | Proje belgeleri (siteden ayrı): kapsam, durum makinesi, belirsizlik kaydı, kanıtlar |
+| `sunum-ve-rapor/` | Sunum, proje raporu, diyagramlar ve ekran görüntüleri |
 | `ornek/olaylar.txt` | Örnek sezon (4 üretici, 3 gün) |
 | `web/sunucu.py` | İnce HTTP kuryesi: istekleri `fistik json`'a iletir, kural içermez |
 | `veri/olaylar.txt` | Uygulamanın olay günlüğü (çalışınca oluşur) |
