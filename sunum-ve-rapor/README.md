@@ -7,10 +7,10 @@
 ## Mimari
 ![Sistem mimarisi](diyagramlar/1-mimari.png)
 
-## Veri saklama
-SQL veritabanı yoktur. Kalıcı veri `veri/` klasöründeki üç dosyada durur; güncel durum olay günlüğünden hesaplanır.
+## Veritabanı
+Kalıcı veri SQLite veritabanındadır (`veri/fistik.db`). Bakiye ve stok, `olaylar` tablosundan hesaplanır.
 
-![Olay günlüğü ve güncel durum](diyagramlar/2-veri-saklama.png)
+![Tablolar ve hesaplanan durum](diyagramlar/2-veri-saklama.png)
 
 ## Veri modeli
 ![Veri modeli](diyagramlar/3-veri-modeli.png)

@@ -2,7 +2,8 @@
 Sunucu güvenlik testleri (GitHub derlemesinde çalışır).
 Gerçek Lean programıyla, geçici bir veri klasöründe sunucuyu başlatır ve dışarıdan dener.
 """
-import json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import json, os, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8099
@@ -46,6 +47,15 @@ def kontrol(kod, aciklama, kosul):
     print(("GEÇTİ " if kosul else "KALDI ") + kod + " " + aciklama)
 
 
+def sorgu(veri, sql):
+    """Veritabanına sunucunun dışından, doğrudan SQL ile bakar."""
+    b = sqlite3.connect(os.path.join(veri, "fistik.db"), timeout=30)
+    try:
+        return b.execute(sql).fetchall()
+    finally:
+        b.close()
+
+
 def main():
     veri = tempfile.mkdtemp()
     ortam = dict(os.environ, FISTIK_VERI=veri, PORT=str(PORT))
@@ -68,8 +78,10 @@ def main():
         kontrol("G04", "ana sayfa verisi açık ama kişisel bilgi içermez",
                 kod == 200 and "ureticiler" not in c and "ureticiSayisi" in c)
 
-        dosya = open(os.path.join(veri, "kullanicilar.json"), encoding="utf-8").read()
-        kontrol("G05", "parolalar düz metin saklanmaz", "Fistik.Kantar26" not in dosya and '"ozet"' in dosya)
+        dosya = open(os.path.join(veri, "fistik.db"), "rb").read()
+        ozetler = sorgu(veri, "SELECT ozet FROM kullanicilar")
+        kontrol("G05", "parolalar düz metin saklanmaz",
+                b"Fistik.Kantar26" not in dosya and len(ozetler) == 5 and all(len(o) == 64 for o, in ozetler))
 
         kod, c, _ = a.istek("/api/giris", {"kullanici": "kantar", "parola": "yanlis"})
         kontrol("G06", "yanlış parola reddedilir", kod == 401 and not c["tamam"])
@@ -160,8 +172,31 @@ def main():
         _, _, b2 = Tarayici().istek("/api/giris", {"kullanici": "kalite", "parola": "Fistik.Kalite26", "hatirla": False})
         kontrol("G34", "beni hatırla 30 günlük çerez verir, seçilmezse tarayıcı kapanınca biter",
                 "Max-Age=2592000" in b1.get("Set-Cookie", "") and "Max-Age" not in b2.get("Set-Cookie", ""))
-        dosya = open(os.path.join(veri, "oturumlar.json"), encoding="utf-8").read()
-        kontrol("G35", "oturum dosyasında jeton değil özeti saklanır", h1.cerez.split("=", 1)[1] not in dosya)
+        dosya = open(os.path.join(veri, "fistik.db"), "rb").read()
+        kontrol("G35", "veritabanında jeton değil özeti saklanır",
+                h1.cerez.split("=", 1)[1].encode() not in dosya and sorgu(veri, "SELECT COUNT(*) FROM oturumlar")[0][0] > 0)
+
+        # --- Veritabanı ---
+        son = sorgu(veri, "SELECT kullanici, tur, satir FROM olaylar ORDER BY id DESC LIMIT 1")[0]
+        kontrol("G37", "kabul edilen işlem olaylar tablosuna yapan kişiyle yazılır",
+                son == ("kantar", "tartim", "tartim 1 3 50000 1000"))
+        once = sorgu(veri, "SELECT COUNT(*) FROM olaylar")
+        kod, c, _ = y.istek("/api/olay", {"satir": "odeme 1 3 999999999"})
+        kontrol("G38", "Lean'in reddettiği işlem tabloya yazılmaz",
+                not c["tamam"] and sorgu(veri, "SELECT COUNT(*) FROM olaylar") == once)
+        try:
+            sorgu(veri, "UPDATE olaylar SET satir = 'odeme 1 1 1' WHERE id = 1")
+            degisti = True
+        except sqlite3.IntegrityError:
+            degisti = False
+        kontrol("G39", "kaydedilmiş olay SQL ile bile değiştirilemez", not degisti)
+        y.istek("/api/olay", {"satir": "tartim 2 3 11000 1000"})
+        _, c, _ = y.istek("/api/olay", {"satir": "tartim 2 3 11000 1000"})
+        kimlik = c["durum"]["teslimatlar"][-1]["id"]
+        with ThreadPoolExecutor(8) as havuz:
+            hepsi = list(havuz.map(lambda _: y.istek("/api/olay", {"satir": f"kabul {kimlik} 1 0"})[1]["tamam"], range(8)))
+        kontrol("G40", "aynı anda gelen 8 aynı istekten yalnızca biri kabul edilir", hepsi.count(True) == 1
+                and sorgu(veri, f"SELECT COUNT(*) FROM olaylar WHERE satir = 'kabul {kimlik} 1 0'")[0][0] == 1)
     finally:
         sunucu.terminate()
         sunucu.wait()

@@ -21,7 +21,7 @@ BMH-405 Yazılım Mühendisliği dönem projesi. Çekirdek Lean 4 ile yazıldı;
 | `sunum-ve-rapor/` | Sunum, proje raporu, diyagramlar ve ekran görüntüleri |
 | `ornek/olaylar.txt` | Örnek sezon (4 üretici, 3 gün) |
 | `web/sunucu.py` | İnce HTTP kuryesi: istekleri `fistik json`'a iletir, kural içermez |
-| `veri/olaylar.txt` | Uygulamanın olay günlüğü (çalışınca oluşur) |
+| `veri/fistik.db` | SQLite veritabanı: kullanıcılar, oturumlar, olaylar (çalışınca oluşur) |
 
 ## Çalıştırma
 
@@ -46,10 +46,29 @@ python3 web/sunucu.py     # http://localhost:8080
 
 Sol menüdeki "Örnek verileri yükle" düğmesi örnek sezonu yükler.
 
+## Veritabanı (SQLite)
+
+Kalıcı veri `veri/fistik.db` dosyasındadır; tablolar `web/sunucu.py` içindeki `SEMA` ile kurulur.
+
+| Tablo | Birincil anahtar | İçerik |
+| --- | --- | --- |
+| `kullanicilar` | `kullanici` | Ad, rol, PBKDF2 parola özeti ve tuzu |
+| `oturumlar` | `jeton_ozeti` | Açık oturumlar; `kullanici` → `kullanicilar` |
+| `olaylar` | `id` | Kabul edilen her işlem, sırasıyla; `kullanici` → `kullanicilar` |
+
+Bakiye ve stok ayrı tabloda tutulmaz: Lean çekirdeği bunları `olaylar` tablosundan hesaplar, böylece kayıtla bakiye
+birbirinden kopamaz. Kaydedilmiş olay değiştirilemez (tetikleyici engeller). Okuma, Lean'in kararı ve ekleme tek
+veritabanı işlemi (transaction) içindedir.
+
+```
+sqlite3 veri/fistik.db "SELECT id, kullanici, tur, satir FROM olaylar ORDER BY id DESC LIMIT 5"
+sqlite3 veri/fistik.db "SELECT tur, COUNT(*) FROM olaylar GROUP BY tur"
+```
+
 ## Personel girişi
 
 Ana sayfa herkese açıktır; panel kullanıcı adı ve parola ister. İlk çalıştırmada
-`veri/kullanicilar.json` aşağıdaki demo kullanıcılarla oluşturulur (parolalar PBKDF2 özeti olarak saklanır):
+`veri/fistik.db` veritabanı aşağıdaki demo kullanıcılarla oluşturulur (parolalar PBKDF2 özeti olarak saklanır):
 
 | Kullanıcı | Parola | Rol | Yapabildikleri |
 | --- | --- | --- | --- |
